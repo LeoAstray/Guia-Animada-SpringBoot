@@ -83,3 +83,6 @@
 .part.p4 { border-color: var(--green); }
 .part.p4 .num { color: var(--green); }
 .part.p4 .set { background: var(--green); }
+.part.p5 { border-color: var(--gold); }
+.part.p5 .num { color: var(--gold); }
+.part.p5 .set { background: var(--gold); }

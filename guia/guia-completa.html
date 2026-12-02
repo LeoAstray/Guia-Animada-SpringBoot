@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-total="033">
+<html lang="es" data-total="038">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -42,7 +42,7 @@
 </defs></svg>
 
 
-<div class="loader" id="loader" aria-hidden="true"><div><div class="bar" id="bar"></div><p id="pct">BARAJANDO 33 CARTAS · 0%</p></div></div>
+<div class="loader" id="loader" aria-hidden="true"><div><div class="bar" id="bar"></div><p id="pct">BARAJANDO 38 CARTAS · 0%</p></div></div>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <i class="hud tl" aria-hidden="true"></i><i class="hud tr" aria-hidden="true"></i><i class="hud bl" aria-hidden="true"></i><i class="hud br" aria-hidden="true"></i>
 
@@ -65,10 +65,11 @@
       <span class="w" style="animation-delay:1.52s">a</span>
       <span class="w" style="animation-delay:1.65s">REST</span>
     </h1>
-    <p class="lede">Una sola guía, paso a paso: empieza con Spring Data JPA, cruza el puente hacia REST y termina con la API completa de la biblioteca editorial. Todo el código está probado y explicado para que puedas presentarlo.</p>
+    <p class="lede">Aprende Spring Data JPA, construye la API REST de una biblioteca y escribe tus primeros tests automáticos con ese mismo proyecto.</p>
     <div class="cta">
       <a class="btn main" href="#parte1">Abrir el sobre 1 →</a>
-      <a class="btn ghost" id="resume" href="#parte1" hidden>Seguir donde lo dejé <span class="flag" id="resume-n">000/033</span></a>
+      <a class="btn ghost" href="#paso-34">Tests desde cero →</a>
+      <a class="btn ghost" id="resume" href="#parte1" hidden>Seguir donde lo dejé <span class="flag" id="resume-n">000/038</span></a>
     </div>
   </div>
 
@@ -104,6 +105,7 @@
 <details class="group g2" open><summary><span class="n">2</span>El puente a REST</summary><ul><li><a href="#s16">18 Qué cambia al pasar a REST (y por qué)</a></li><li><a href="#s17">19 El puente paso a paso, con el proyecto de fútbol</a></li></ul></details>
 <details class="group g3" open><summary><span class="n">3</span>La API completa</summary><ul><li><a href="#s18">20 El ejercicio: qué se pide y cómo se resuelve</a></li><li><a href="#s19">21 Crear y configurar el proyecto</a></li><li><a href="#s20">22 Misión 1: decisiones de diseño y entidades</a></li><li><a href="#s21">23 Los repositorios</a></li><li><a href="#s22">24 Misión 2: los DTO como contrato de la API</a></li><li class="sub"><a href="#s22-que-es">¿Qué es un DTO? Request, Response y Resumen</a></li><li><a href="#s23">25 Los servicios: interfaces, implementaciones y conversión</a></li><li class="sub"><a href="#s23-firma">Cómo se escribe un método de la interfaz</a></li><li class="sub"><a href="#s23-transactional">@Transactional y readOnly</a></li><li><a href="#s24">26 Los controladores y los códigos de estado</a></li><li><a href="#s25">27 Misión 5: las trampas de comprensión</a></li><li><a href="#s26">28 Ampliación: validación declarativa con @Valid</a></li><li><a href="#s27">29 Probar con Postman o curl</a></li><li><a href="#s28">30 Cómo explicar el ejercicio</a></li><li><a href="#s29">31 Entregables y rúbrica</a></li><li><a href="#s30">32 Chuleta final</a></li></ul></details>
 <details class="group g4" open><summary><span class="n">4</span>Ejercicios de práctica</summary><ul><li><a href="#ejercicios">33 Ejercicios de práctica</a></li></ul></details>
+<details class="group g5" open><summary><span class="n">5</span>Tests desde cero</summary><ul><li><a href="#paso-34">34 Crea el archivo y prepara los imports</a></li><li class="sub"><a href="#crear-archivo-test">Crear el archivo en VS Code</a></li><li><a href="#paso-35">35 Prepara el JSON, los mocks y el controlador</a></li><li><a href="#paso-36">36 Prueba un POST que funciona</a></li><li><a href="#paso-37">37 Prueba datos inválidos y el valor mínimo</a></li><li><a href="#paso-38">38 Prueba el 404 y el 409 y ejecuta la clase</a></li><li class="sub"><a href="#test-biblioteca-completo">Archivo completo y ejecución</a></li></ul></details>
   </nav>
 </aside>
 
@@ -117,7 +119,7 @@
   <span class="set">CARTAS 001–017 · COMÚN</span>
 </div>
 <section id="paso-1">
-<header class="opener r1"><h2>Crear el proyecto en Spring Initializr</h2><div class="set"><b>001</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Crear el proyecto en Spring Initializr</h2><div class="set"><b>001</b>/038 <span class="rar">COMÚN</span></div></header>
     <p class="paso">1. Abre el navegador y escribe
         <code><a href="https://start.spring.io">https://start.spring.io</a></code>.
     </p>
@@ -175,7 +177,7 @@
             src="../recursos/img/spring-initializr.png"></figure>
 </section>
 <section id="paso-2">
-<header class="opener r1"><h2>Abrir el proyecto en VS Code</h2><div class="set"><b>002</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Abrir el proyecto en VS Code</h2><div class="set"><b>002</b>/038 <span class="rar">COMÚN</span></div></header>
     <p class="paso">1. Ve a la carpeta donde hayas dejado el zip que se descargó. Clic derecho sobre el ZIP, <b>Extraer
             todo</b>. No trabajes dentro del ZIP.
     </p>
@@ -196,7 +198,7 @@
         clase principal es el botón de encendido.</p>
 </section>
 <section id="paso-3">
-<header class="opener r1"><h2>Configurar la conexión y las tablas</h2><div class="set"><b>003</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Configurar la conexión y las tablas</h2><div class="set"><b>003</b>/038 <span class="rar">COMÚN</span></div></header>
     <p class="paso">1. En el explorador de VS Code, despliega <code>src &gt; main &gt; resources</code>.</p>
     <p class="paso">2. Haz clic en <code>application.properties</code>.</p>
     <p class="paso">3. Escribe este contenido. Sustituye usuario, contraseña y puerto por los de tu MySQL.</p>
@@ -261,7 +263,7 @@ spring.jpa.properties.hibernate.format_sql=true</pre>
         las tablas se mantienen durante la ejecución y se eliminan al cerrar normalmente la aplicación.</p>
 </section>
 <section id="paso-4">
-<header class="opener r1"><h2>Crear los paquetes y distinguir los tipos Java</h2><div class="set"><b>004</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Crear los paquetes y distinguir los tipos Java</h2><div class="set"><b>004</b>/038 <span class="rar">COMÚN</span></div></header>
   <p class="paso">1. Despliega <code>src/main/java/leo/astray/examen</code>.</p>
   <p class="paso">2. Clic derecho sobre la carpeta de examen y elige <b>New Java Package</b>. Escribe
     <code>model</code> y pulsa Intro. Dentro de model ahora repite y crea <code>entity</code>, <code>enums</code> y
@@ -302,7 +304,7 @@ spring.jpa.properties.hibernate.format_sql=true</pre>
   <p>Para crear cada uno, haz clic derecho sobre la carpeta &gt; New Java File &gt; escogemos class/enum/interface.</p>
 </section>
 <section id="paso-5">
-<header class="opener r1"><h2>Crear el enum Posicion</h2><div class="set"><b>005</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Crear el enum Posicion</h2><div class="set"><b>005</b>/038 <span class="rar">COMÚN</span></div></header>
     <p class="paso">1. Clic derecho en <code>enums</code> &gt; <b>New Java File &gt; Enum</b> y escribe
         <code>Posicion</code>.</p>
     <p class="paso">2. Sustituye el contenido por este código completo y guarda.</p>
@@ -319,7 +321,7 @@ public enum Posicion {
         las mayúsculas.</p>
 </section>
 <section id="paso-6">
-<header class="opener r1"><h2>Crear la entidad Jugador</h2><div class="set"><b>006</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Crear la entidad Jugador</h2><div class="set"><b>006</b>/038 <span class="rar">COMÚN</span></div></header>
 <p class="paso">1. Clic derecho en <code>entity</code> &gt; <b>New Java File &gt; Class</b> y escribe <code>Jugador</code>.</p>
 <p class="paso">2. Pega este archivo completo. Las anotaciones empiezan por <code>@</code>: son etiquetas que explican a JPA cómo guardar la clase.</p>
 <pre data-f="entity/Jugador.java">package leo.astray.examen.entity;
@@ -375,7 +377,7 @@ public class Jugador {
 </section>
 
 <section id="paso-7">
-<header class="opener r1"><h2>Crear la interfaz del repositorio</h2><div class="set"><b>007</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Crear la interfaz del repositorio</h2><div class="set"><b>007</b>/038 <span class="rar">COMÚN</span></div></header>
 <p class="paso">1. Clic derecho en <code>repository</code> &gt; <b>New Java File &gt; Interface</b>. Escribe <code>IJugadorRepository</code>. Si solo hay <b>New File</b>, crea <code>IJugadorRepository.java</code> y escribe <code>public interface</code>, como abajo.</p>
 <p class="paso">2. Pega el archivo completo y guarda.</p>
 <pre data-f="repository/IJugadorRepository.java">package leo.astray.examen.repository;
@@ -402,7 +404,7 @@ public interface IJugadorRepository
 </section>
 
 <section id="paso-8">
-<header class="opener r1"><h2>Ejecutar la primera prueba desde ExamenApplication</h2><div class="set"><b>008</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Ejecutar la primera prueba desde ExamenApplication</h2><div class="set"><b>008</b>/038 <span class="rar">COMÚN</span></div></header>
 <p class="paso">1. Abre <code>ExamenApplication.java</code>. Está en <code>src/main/java/leo/astray/examen/ExamenApplication.java</code>. Es el archivo que Spring Initializr creó para arrancar el proyecto.</p>
 <p class="paso">2. Sustituye su contenido por este código completo:</p>
 <pre data-f="ExamenApplication.java">package leo.astray.examen;
@@ -476,7 +478,7 @@ Lionel Messi</pre>
 </section>
 
 <section id="paso-9">
-<header class="opener r1"><h2>Practicar buscar, cambiar y borrar desde ExamenApplication</h2><div class="set"><b>009</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Practicar buscar, cambiar y borrar desde ExamenApplication</h2><div class="set"><b>009</b>/038 <span class="rar">COMÚN</span></div></header>
 <p class="paso">1. Abre <code>ExamenApplication.java</code>. Utilizaremos el mismo método <code>run</code> del paso anterior. Añade este import junto a los demás, <b>antes de</b> <code>@SpringBootApplication</code>:</p>
 <pre data-f="ExamenApplication.java (imports)">import java.util.Optional;</pre>
 
@@ -555,7 +557,7 @@ System.out.println(
 </section>
 
 <section id="paso-10">
-<header class="opener r1"><h2>Escribir consultas en la interfaz</h2><div class="set"><b>010</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Escribir consultas en la interfaz</h2><div class="set"><b>010</b>/038 <span class="rar">COMÚN</span></div></header>
 <p class="paso">1. Abre <code>IJugadorRepository.java</code>. Dentro de esta interfaz escribimos las búsquedas que necesitamos. Para estas consultas, <b>Spring Data prepara el código que consulta MySQL a partir del nombre del método</b>. Deja el archivo así, manteniendo el paquete de tu proyecto:</p>
 <pre data-f="repository/IJugadorRepository.java">package leo.astray.examen.repository;
 
@@ -619,7 +621,7 @@ if (encontrado != null) {
 </section>
 
 <section id="paso-11">
-<header class="opener r1"><h2>Añadir una relación uno a uno</h2><div class="set"><b>011</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Añadir una relación uno a uno</h2><div class="set"><b>011</b>/038 <span class="rar">COMÚN</span></div></header>
 <p>Una relación <b>uno a uno</b> conecta un objeto con otro.</p>
 <div class="kid">Piensa en un jugador y su ficha personal de estadísticas: cada jugador tiene una ficha y esa ficha no se comparte con otro jugador. En este ejemplo la ficha es obligatoria.</div>
 
@@ -713,7 +715,7 @@ jugadorRepository.save(jugador);</pre>
 </section>
 
 <section id="paso-12">
-<header class="opener r1"><h2>Crear una relación uno a muchos</h2><div class="set"><b>012</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Crear una relación uno a muchos</h2><div class="set"><b>012</b>/038 <span class="rar">COMÚN</span></div></header>
 <p>Una relación <b>uno a muchos</b> significa que un objeto puede tener varios del otro tipo. En este ejercicio un equipo puede tener varios estadios, pero cada estadio pertenece a un solo equipo.</p>
 <p>Primero veremos la relación en una dirección y después la convertiremos en dos direcciones. Son dos versiones de la misma relación; al final conservaremos la bidireccional.</p>
 
@@ -874,7 +876,7 @@ equipoRepository.save(equipo);</pre>
 </section>
 
 <section id="paso-13">
-<header class="opener r1"><h2>Representar una relación muchos a muchos</h2><div class="set"><b>013</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Representar una relación muchos a muchos</h2><div class="set"><b>013</b>/038 <span class="rar">COMÚN</span></div></header>
 <p>Una relación <b>muchos a muchos</b> permite que varios objetos de un tipo se relacionen con varios del otro. Un jugador puede pasar por distintos equipos a lo largo de su carrera y cada equipo puede tener muchos jugadores.</p>
 <p>Hay dos formas según lo que pida el examen. Si solo necesitas unir jugador y equipo, sirve <code>@ManyToMany</code>. Si además debes guardar precio, temporada o tipo de operación, crea <code>Fichaje</code>.</p>
 <div class="warn"><b>El proyecto que seguimos construyendo usa Fichaje.</b> La primera opción es una explicación alternativa; no la añadas al modelo final.</div>
@@ -1026,7 +1028,7 @@ public List&lt;Fichaje&gt; getFichajes() {
 </section>
 
 <section id="paso-14">
-<header class="opener r1"><h2>Cargar los datos iniciales</h2><div class="set"><b>014</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Cargar los datos iniciales</h2><div class="set"><b>014</b>/038 <span class="rar">COMÚN</span></div></header>
 <p>Ahora ya están definidas las relaciones. Vamos a crear un pequeño juego de datos conocido para que todos los ejemplos den resultados fáciles de comprobar.</p>
 
 <h3>Preparar la configuración</h3>
@@ -1091,7 +1093,7 @@ public interface IEquipoRepository
 </section>
 
 <section id="paso-15">
-<header class="opener r1"><h2>Escribir consultas en el repositorio y ejecutarlas en la aplicación</h2><div class="set"><b>015</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Escribir consultas en el repositorio y ejecutarlas en la aplicación</h2><div class="set"><b>015</b>/038 <span class="rar">COMÚN</span></div></header>
 <p>El <b>repositorio declara cómo buscar</b>. <code>ExamenApplication</code> <b>llama a esa búsqueda y utiliza su resultado</b>. Son dos partes de la misma tarea.</p>
 <div class="kid">Es como escribir una receta y después cocinarla.</div>
 <p>Por ejemplo, <code>Jugador findByMote(String mote);</code> declara una búsqueda en <code>IJugadorRepository</code>. <code>jugadorRepository.findByMote("Rayo")</code> la ejecuta desde <code>run</code>. No escribimos el cuerpo de esa búsqueda en la interfaz porque Spring Data lo prepara.</p>
@@ -1174,7 +1176,7 @@ List&lt;Jugador&gt; buscarJPQL(@Param("posicion") Posicion posicion);</pre>
 </section>
 
 <section id="paso-16">
-<header class="opener r1"><h2>Corregir errores y terminar el proyecto</h2><div class="set"><b>016</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Corregir errores y terminar el proyecto</h2><div class="set"><b>016</b>/038 <span class="rar">COMÚN</span></div></header>
 
 <h3>Cuando algo falla</h3>
 <p class="paso">1. En VS Code abre <b>Problems</b> con <code>Ctrl+Shift+M</code>. Corrige primero los errores de Java: archivo y clase con nombres distintos, imports que faltan, <code>package</code> incorrecto o llaves mal cerradas. Guarda todos los archivos.</p>
@@ -1215,7 +1217,7 @@ List&lt;Jugador&gt; buscarJPQL(@Param("posicion") Posicion posicion);</pre>
 </section>
 
 <section id="paso-17">
-<header class="opener r1"><h2>Materiales utilizados y documentación de apoyo</h2><div class="set"><b>017</b>/033 <span class="rar">COMÚN</span></div></header>
+<header class="opener r1"><h2>Materiales utilizados y documentación de apoyo</h2><div class="set"><b>017</b>/038 <span class="rar">COMÚN</span></div></header>
 <p>Guía basada en los materiales de jugadores, equipos y coches aportados. Las pruebas se realizan en la clase principal y los ejemplos mantienen el enfoque de Spring Data JPA.</p>
 <div class="warn">Al adaptar un ejemplo, revisa paquetes, imports, columnas e identificadores. En el examen respeta los nombres, restricciones y tipos de retorno de su enunciado, incluido <code>Optional</code> si lo exige.</div>
 <p>Documentación oficial de apoyo, incluida la revisión del servidor web del 25 de octubre de 2026:</p>
@@ -1238,7 +1240,7 @@ List&lt;Jugador&gt; buscarJPQL(@Param("posicion") Posicion posicion);</pre>
   <span class="set">CARTAS 018–019 · RARA</span>
 </div>
 <section id="s16">
-<header class="opener r2"><h2>Qué cambia al pasar a REST (y por qué)</h2><div class="set"><b>018</b>/033 <span class="rar">RARA</span></div></header>
+<header class="opener r2"><h2>Qué cambia al pasar a REST (y por qué)</h2><div class="set"><b>018</b>/038 <span class="rar">RARA</span></div></header>
 <p>En la Parte 1, <b>tú</b> eras el único que pedía cosas, desde el método <code>run()</code>. En REST, quien pide es <b>otro programa</b> (Postman, una web, una app móvil) mediante <b>peticiones HTTP</b>. Las entidades, las relaciones y los repositorios son <b>exactamente los mismos</b>: lo que hacemos es <b>añadir capas por encima</b>.</p>
 
 <figure class="fig">
@@ -1288,7 +1290,7 @@ List&lt;Jugador&gt; buscarJPQL(@Param("posicion") Posicion posicion);</pre>
 </section>
 
 <section id="s17">
-<header class="opener r2"><h2>El puente paso a paso, con el proyecto de fútbol</h2><div class="set"><b>019</b>/033 <span class="rar">RARA</span></div></header>
+<header class="opener r2"><h2>El puente paso a paso, con el proyecto de fútbol</h2><div class="set"><b>019</b>/038 <span class="rar">RARA</span></div></header>
 <p>Vamos a ofrecer <b>un jugador por REST</b> (<code>/api/jugadores</code>) sobre el proyecto que ya tienes. Es pequeño a propósito: cuando entiendas estos 5 pasos, la biblioteca de la Parte 3 es <b>lo mismo con más entidades</b>.</p>
 
 <h3><span class="step">1</span>La dependencia de validación</h3>
@@ -1781,7 +1783,7 @@ Cliente ◀── 200 + JSON ── ResponseEntity.ok(dto)</pre>
   <span class="set">CARTAS 020–032 · HOLO</span>
 </div>
 <section id="s18">
-<header class="opener r3"><h2>El ejercicio: qué se pide y cómo se resuelve</h2><div class="set"><b>020</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>El ejercicio: qué se pide y cómo se resuelve</h2><div class="set"><b>020</b>/038 <span class="rar">HOLO</span></div></header>
 <p>El ejercicio no evalúa cuánto código sabes escribir, sino si sabes <b>conectar las capas</b> de un sistema Spring: RestController, IService, Service, JpaRepository, Entity, DTO y ResponseEntity. Antes de programar hay que poder <b>dibujar y justificar</b> el sistema: qué relación une cada entidad, qué viaja entre capas y qué código HTTP devuelve cada endpoint.</p>
 
 <table>
@@ -1849,7 +1851,7 @@ Cliente ◀── 200 + JSON ── ResponseEntity.ok(dto)</pre>
 </section>
 
 <section id="s19">
-<header class="opener r3"><h2>Crear y configurar el proyecto</h2><div class="set"><b>021</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Crear y configurar el proyecto</h2><div class="set"><b>021</b>/038 <span class="rar">HOLO</span></div></header>
 <p>El proceso es el de la Parte 1 (pasos 1 a 3 del tutorial). Estos son los valores de este ejercicio:</p>
 <table>
 <tr><th>Campo de Initializr</th><th>Valor</th></tr>
@@ -1923,7 +1925,7 @@ spring.jpa.open-in-view=false</pre>
 </section>
 
 <section id="s20">
-<header class="opener r3"><h2>Misión 1: decisiones de diseño y entidades</h2><div class="set"><b>022</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Misión 1: decisiones de diseño y entidades</h2><div class="set"><b>022</b>/038 <span class="rar">HOLO</span></div></header>
 <p>Antes de codificar se responden, por escrito, las preguntas clave sobre el modelo. Estas son las respuestas, razonadas, y debajo el código que las cumple.</p>
 
 <h3>1. Lado propietario y <code>mappedBy</code></h3>
@@ -2228,7 +2230,7 @@ public class FichaLibro {
 </section>
 
 <section id="s21">
-<header class="opener r3"><h2>Los repositorios</h2><div class="set"><b>023</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Los repositorios</h2><div class="set"><b>023</b>/038 <span class="rar">HOLO</span></div></header>
 <p>Igual que en la Parte 1: interfaces que extienden <code>JpaRepository&lt;Entidad, Long&gt;</code> (la convención de la guía es <code>I</code> + entidad + <code>Repository</code>). Spring escribe la implementación al arrancar. Solo se añaden las búsquedas nuevas que hacen falta.</p>
 <details open><summary>ILibroRepository.java: aquí está lo interesante</summary>
 <pre class="code" data-f="repository/ILibroRepository.java">package edu.rico.biblioteca.repository;
@@ -2316,7 +2318,7 @@ public interface IFichaLibroRepository extends JpaRepository&lt;FichaLibro, Long
 </section>
 
 <section id="s22">
-<header class="opener r3"><h2>Misión 2: los DTO como contrato de la API</h2><div class="set"><b>024</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Misión 2: los DTO como contrato de la API</h2><div class="set"><b>024</b>/038 <span class="rar">HOLO</span></div></header>
 <p>El cliente <b>nunca</b> ve una Entity ni sabe que existe JPA. Cada DTO responde a una pregunta: <b>¿qué necesita el cliente para esta operación?</b> Se crean como <code>record</code>, sin ninguna librería externa, y se dividen en entrada, salida y resúmenes.</p>
 
 <h3 id="s22-que-es" data-indice="¿Qué es un DTO? Request, Response y Resumen">¿Qué es un DTO? Los tres tipos: Request, Response y Resumen</h3>
@@ -2400,7 +2402,7 @@ public record LibroResponseDTO(Long id, String titulo, EditorialResumenDTO edito
 </section>
 
 <section id="s23">
-<header class="opener r3"><h2>Los servicios: interfaces, implementaciones y conversión</h2><div class="set"><b>025</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Los servicios: interfaces, implementaciones y conversión</h2><div class="set"><b>025</b>/038 <span class="rar">HOLO</span></div></header>
 <h3>Las capas y las inyecciones</h3>
 <figure class="fig">
 <svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" font-size="13" text-anchor="middle">
@@ -2888,7 +2890,7 @@ public class AutorServiceImpl implements IAutorService {
 </section>
 
 <section id="s24">
-<header class="opener r3"><h2>Los controladores y los códigos de estado</h2><div class="set"><b>026</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Los controladores y los códigos de estado</h2><div class="set"><b>026</b>/038 <span class="rar">HOLO</span></div></header>
 <p>Elegir bien el código HTTP forma parte del ejercicio. El controlador <b>no tiene lógica de negocio</b>: llama al IService y traduce su respuesta con <code>ResponseEntity</code>. Los comentarios de cada método dicen los códigos que puede devolver.</p>
 <details open><summary>LibroController.java</summary>
 <pre class="code" data-f="controller/LibroController.java">package edu.rico.biblioteca.controller;
@@ -3130,7 +3132,7 @@ public class AutorController {
 </section>
 
 <section id="s25">
-<header class="opener r3"><h2>Misión 5: las trampas de comprensión</h2><div class="set"><b>027</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Misión 5: las trampas de comprensión</h2><div class="set"><b>027</b>/038 <span class="rar">HOLO</span></div></header>
 <p>El ejercicio pide <b>provocar</b> cada trampa a propósito, entender por qué ocurre y arreglarla. El código de esta guía ya está en su versión correcta; para ver cada fallo hay que estropearlo.</p>
 
 <h3>1. Bucle infinito al devolver Entities directamente</h3>
@@ -3166,7 +3168,7 @@ public class AutorController {
 </section>
 
 <section id="s26">
-<header class="opener r3"><h2>Ampliación: validación declarativa con <code>@Valid</code></h2><div class="set"><b>028</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Ampliación: validación declarativa con <code>@Valid</code></h2><div class="set"><b>028</b>/038 <span class="rar">HOLO</span></div></header>
 <h3>¿Para qué sirve <code>@Valid</code>?</h3>
 <p>Hasta ahora la validación se hacía a mano en el servicio, con sentencias <code>if (dto.nombre() == null || dto.nombre().isBlank())</code> que lanzaban <code>IllegalArgumentException</code>. Eso ensucia la lógica de negocio con comprobaciones básicas de formato.</p>
 <p>La especificación <b>Jakarta Bean Validation</b> (con la anotación <code>@Valid</code>) permite delegar esas comprobaciones en el propio framework, <b>justo cuando el JSON entra en el controlador</b>. Si el cuerpo no cumple las reglas, Spring intercepta la petición antes de llamar al servicio y devuelve automáticamente un <b>400 Bad Request</b>.</p>
@@ -3324,7 +3326,8 @@ public record LibroResponseDTO(
 </section>
 
 <section id="s27">
-<header class="opener r3"><h2>Probar con Postman o curl</h2><div class="set"><b>029</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Probar con Postman o curl</h2><div class="set"><b>029</b>/038 <span class="rar">HOLO</span></div></header>
+<p>Para aprender a convertir estas comprobaciones manuales en pruebas automáticas de Java, sigue <a href="#paso-34">Tests desde cero</a> con esta misma API de la biblioteca.</p>
 <p>Arranca (<code>.\mvnw.cmd spring-boot:run</code>) y haz la secuencia <b>en orden</b>, comprobando el código de cada respuesta. Primero cómo se escribe cada petición en Postman; más abajo tienes la misma secuencia con <code>curl</code>.</p>
 <div class="why">Si es la primera vez que usas Postman, lee antes la sección <b>«Probar la API» del paso 19</b>: allí se explica paso a paso cómo elegir el método, escribir la dirección y poner el cuerpo en <b>Body &gt; raw &gt; JSON</b>. Aquí solo se aplica a la biblioteca.</div>
 
@@ -3402,7 +3405,7 @@ curl -i -X DELETE http://localhost:8080/api/editoriales/1</pre>
 </section>
 
 <section id="s28">
-<header class="opener r3"><h2>Cómo explicar el ejercicio</h2><div class="set"><b>030</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Cómo explicar el ejercicio</h2><div class="set"><b>030</b>/038 <span class="rar">HOLO</span></div></header>
 <p>Un orden para contarlo en unos diez minutos, de lo general a lo concreto. Cada paso lleva la idea que conviene decir en voz alta.</p>
 <ol>
 <li><b>Qué problema resuelve.</b> «Una API REST para una biblioteca editorial: editoriales, libros, autores y la ficha técnica de cada libro.»</li>
@@ -3449,7 +3452,7 @@ curl -i -X DELETE http://localhost:8080/api/editoriales/1</pre>
 </section>
 
 <section id="s29">
-<header class="opener r3"><h2>Entregables y rúbrica</h2><div class="set"><b>031</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Entregables y rúbrica</h2><div class="set"><b>031</b>/038 <span class="rar">HOLO</span></div></header>
 <h3>Lo que hay que entregar</h3>
 <ul class="check">
 <li><b>Diagrama de clases</b> con las 4 Entities, marcando lado propietario, <code>mappedBy</code>, <code>cascade</code> y <code>fetch</code> (usa la sección 22).</li>
@@ -3507,7 +3510,7 @@ Cliente ◀── 200 + LibroResponseDTO</pre>
 </section>
 
 <section id="s30">
-<header class="opener r3"><h2>Chuleta final</h2><div class="set"><b>032</b>/033 <span class="rar">HOLO</span></div></header>
+<header class="opener r3"><h2>Chuleta final</h2><div class="set"><b>032</b>/038 <span class="rar">HOLO</span></div></header>
 <table>
 <tr><th>Anotación</th><th>Dónde</th><th>Para qué</th></tr>
 <tr><td><code>@RestController</code> y <code>@RequestMapping</code></td><td>Controller</td><td>Atiende HTTP y devuelve JSON; ruta base.</td></tr>
@@ -3549,9 +3552,504 @@ Cliente ◀── 200 + LibroResponseDTO</pre>
   <span class="set">CARTAS 033–033 · RETO</span>
 </div>
 <section id="ejercicios">
-<header class="opener r4"><h2>Ejercicios de práctica</h2><div class="set"><b>033</b>/033 <span class="rar">RETO</span></div></header>
+<header class="opener r4"><h2>Ejercicios de práctica</h2><div class="set"><b>033</b>/038 <span class="rar">RETO</span></div></header>
 <p>Los ejercicios tipo examen están en su <b>propia sección</b>, aparte de esta guía. Cada ejercicio tiene su <b>enunciado</b> y, para comprobarlo cuando termines, su <b>solucionario</b>.</p>
 <p><a class="btn main" href="ejercicios.html">Ir a los ejercicios →</a></p>
+</section>
+
+
+<div class="part p5" id="parte5" data-indice="Tests desde cero">
+  <span class="num">5</span>
+  <span class="ttl">Tests desde cero
+    <small>JUnit, Mockito y MockMvc con el ejercicio de la biblioteca editorial</small>
+  </span>
+  <span class="set">CARTAS 034–038 · RETO</span>
+</div>
+<section id="paso-34">
+<header class="opener r5"><h2>Crea el archivo y prepara los imports</h2><div class="set"><b>034</b>/038 <span class="rar">RETO</span></div></header>
+<h3 id="crear-archivo-test" data-indice="Crear el archivo en VS Code">Cómo crear <code>LibroTests.java</code> en VS Code</h3>
+<p class="paso">1. Abre en VS Code el proyecto <code>biblioteca</code>, la carpeta que contiene <code>pom.xml</code>. Vamos a la carpeta de tests, <code>src/test/java</code>, y abrimos el paquete <code>edu.rico.biblioteca</code>.</p>
+<p class="paso">2. Clic derecho sobre <code>edu.rico.biblioteca</code> → <b>New Java Package</b>. Escribe <code>controller</code>. Si ese paquete ya existe en la carpeta de tests, ábrelo.</p>
+<p class="paso">3. Dentro de <code>controller</code>, clic derecho → <b>New Java File → Class</b>. Escribe <code>LibroTests</code>. VS Code crea <code>src/test/java/edu/rico/biblioteca/controller/LibroTests.java</code>.</p>
+
+<p>Ahora necesitaremos identificar qué necesitamos probar. Estamos haciendo un test, pero queremos probar algo concreto. En este caso vamos a empezar con el <code>POST /api/libros</code> del ejercicio de la biblioteca editorial. Es el POST que ya mandamos con Postman en el <a href="#s27">paso 29</a>.</p>
+<p>Una vez sepamos esto vamos a importar lo que nos hace falta. En este caso va a ser Mockito, MockMvc y JUnit.</p>
+
+<h3>¿Por qué necesitamos estas herramientas?</h3>
+<p>Pues muy fácil. Cuando hacemos el POST seguimos el recorrido de siempre.</p>
+<p><b>Cliente → Controlador → Servicio → Repositorio JPA → Base de datos</b></p>
+<p>Sin embargo, haciendo este test queremos trabajar con datos que preparemos nosotros. Ahí entra Mockito, que simula los repos de JPA. Además, el cliente también lo sustituimos. Cuando lo probamos a mano usamos Postman, y haciendo estos tests usamos MockMvc. JUnit organiza y ejecuta las pruebas.</p>
+<p><b>MockMvc → Controlador → Servicio → Repositorios simulados con Mockito</b></p>
+
+<h3>Vamos a importar las herramientas</h3>
+<p>Usa los DTO con las anotaciones de validación del <a href="#s26">paso 28</a>. Así los casos de JSON inválido pasan por las mismas reglas que la API.</p>
+<p>Si te faltan estas librerías, añade la dependencia de pruebas al <code>pom.xml</code> de la biblioteca, dentro de <code>&lt;dependencies&gt;</code>. El <code>scope</code> <code>test</code> hace que Maven la use para las pruebas.</p>
+<pre data-f="pom.xml · dentro de dependencies">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</pre>
+<p>El <code>static</code> es para poder usar las cosas sin tener que nombrar a la clase cada vez. Por ejemplo, podemos poner <code>assertEquals(...)</code> directamente. El <code>*</code> agrupa los miembros estáticos de esa clase. En lo que sigue vamos viendo para qué sirve cada uno.</p>
+<pre data-f="LibroTests.java · paquete e imports">package edu.rico.biblioteca.controller;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import edu.rico.biblioteca.entity.Autor;
+import edu.rico.biblioteca.entity.Editorial;
+import edu.rico.biblioteca.entity.Libro;
+import edu.rico.biblioteca.repository.IAutorRepository;
+import edu.rico.biblioteca.repository.IEditorialRepository;
+import edu.rico.biblioteca.repository.ILibroRepository;
+import edu.rico.biblioteca.service.impl.EditorialServiceImpl;
+import edu.rico.biblioteca.service.impl.LibroServiceImpl;</pre>
+<p>Pon el paquete y los imports al principio del archivo, por encima de <code>class LibroTests</code>. Los próximos pasos van dentro de esa clase. En el <a href="#test-biblioteca-completo">paso 38</a> tienes el archivo entero para comprobar cómo queda.</p>
+</section>
+
+<section id="paso-35">
+<header class="opener r5"><h2>Prepara el JSON, los mocks y el controlador</h2><div class="set"><b>035</b>/038 <span class="rar">RETO</span></div></header>
+<p>Una vez metidas las herramientas vamos a ir pasito a pasito. Primero, algo que nos va a ayudar mucho es hacer una variable para el JSON del POST. Si vamos a necesitar el mismo JSON en varios tests, podemos declararlo una vez y luego llamar a <code>CUERPO</code>.</p>
+<pre data-f="LibroTests.java · dentro de la clase">    private static final String CUERPO = """
+            {
+                "titulo": "Don Quijote",
+                "editorialId": 1,
+                "autoresIds": [3],
+                "ficha": {"isbn": "9788420412146", "paginas": 900, "anio": 1605}
+            }
+            """;
+
+    private ILibroRepository libroRepository;
+    private IEditorialRepository editorialRepository;
+    private IAutorRepository autorRepository;
+    private MockMvc mvc;
+    private Editorial editorial;
+    private Autor autor;</pre>
+<ul>
+<li><code>private</code> limita el acceso a la clase del test.</li>
+<li><code>static</code> hace que <code>CUERPO</code> pertenezca a la clase y se comparta entre sus instancias.</li>
+<li><code>final</code> impide asignarle otro valor.</li>
+<li><code>String</code> indica que el cuerpo es texto. Las tres comillas permiten escribir el JSON tal cual, sin escapar las comillas de cada clave.</li>
+</ul>
+<p>Vale, ya tenemos nuestra variable declarada para hacernos la vida más sencillita. Ahora tenemos que declarar los repos, las entidades y <code>mvc</code> que vamos a usar. Con poner <code>private Tipo variable;</code> ya nos llega para declarar cada campo. Les damos un valor en el siguiente paso.</p>
+
+<h3>¿Qué es MVC?</h3>
+<ul>
+<li><b>Modelo.</b> Contiene los datos, como el título y los autores.</li>
+<li><b>Vista.</b> Es la pantalla que muestra esos datos. En la API de la biblioteca el controlador devuelve JSON.</li>
+<li><b>Controlador.</b> Recibe tu petición y pide o cambia los datos del libro.</li>
+</ul>
+
+<h3>¿Qué hacemos antes de cada test?</h3>
+<p>Vamos a hacer la sección <code>@BeforeEach</code>, que es básicamente lo que se tiene que hacer antes de cada prueba. Se parece a un bucle <code>for</code>. Para cada test, JUnit hace primero lo que está en <code>preparar()</code>.</p>
+<p>Ahora dentro de <code>@BeforeEach</code> vamos a declarar un método que sea <code>void preparar()</code>. ¿Por qué así? <code>void</code> significa que el método no devuelve ningún valor. Su trabajo es dejar preparados los campos. <code>preparar</code> es el nombre del método. Podríamos llamarlo <code>configurarTest</code> y funcionaría igual.</p>
+<p>También vamos a poner unos mocks, que son los repositorios de ejemplo. Creamos el servicio con <code>new LibroServiceImpl()</code> y el controlador con <code>new LibroController()</code>. Usamos el código del servicio y del controlador de la biblioteca con los repos simulados.</p>
+<p>Ahora necesitamos conectar el servicio al controlador para que puedan comunicarse. En un entorno normal lo hacemos con <code>@Autowired</code>. Aquí, como creamos los objetos con <code>new</code>, usamos <code>ReflectionTestUtils.setField(...)</code> para poner los mocks en el servicio y el servicio en el controlador.</p>
+<p>Una vez conectado esto le damos un valor a <code>mvc</code>. Con <code>MockMvcBuilders.standaloneSetup(controlador).build()</code> le estamos diciendo qué controlador debe usar para recibir la petición.</p>
+
+<h3>Dale datos a los repos simulados</h3>
+<p>Ahora lo que tenemos que hacer es crear una editorial y un autor. ¿Por qué los creamos? Pues porque los mocks no tienen datos de la base. Vamos a asignarles objetos para que puedan devolver algo. El ID se lo ponemos con <code>setId</code> porque aquí la base de datos no lo asigna.</p>
+<p>Una vez hecho eso debemos devolver un <code>Optional</code>. Más adelante vamos a querer buscar por ID, porque el POST nos los pide. Con <code>when(...).thenReturn(Optional.of(...))</code> le decimos al mock qué objeto devolver para cada ID.</p>
+<p>También tenemos que preparar <code>save</code>. Con <code>thenAnswer</code> tomamos el libro que el servicio pasa a <code>save</code>, le ponemos el ID <code>7</code> si todavía no lo tiene y devolvemos ese libro. Así podemos comprobar la cabecera <code>Location</code> como si la base hubiera asignado el ID.</p>
+<p>Ahora sí, con todo esto el <code>BeforeEach</code> está completo.</p>
+<pre data-f="LibroTests.java · preparación común">    @BeforeEach
+    void preparar() {
+        libroRepository = mock(ILibroRepository.class);
+        editorialRepository = mock(IEditorialRepository.class);
+        autorRepository = mock(IAutorRepository.class);
+
+        LibroServiceImpl servicio = new LibroServiceImpl();
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "autorRepo", autorRepository);
+
+        LibroController controlador = new LibroController();
+        ReflectionTestUtils.setField(controlador, "libroService", servicio);
+        mvc = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        editorial = new Editorial("Planeta", "España");
+        editorial.setId(1L);
+        autor = new Autor("Cervantes", "Española");
+        autor.setId(3L);
+
+        when(editorialRepository.findById(1L)).thenReturn(Optional.of(editorial));
+        when(autorRepository.findById(3L)).thenReturn(Optional.of(autor));
+
+        when(libroRepository.save(any(Libro.class))).thenAnswer(llamada -&gt; {
+            Libro libro = llamada.getArgument(0);
+            if (libro.getId() == null) {
+                libro.setId(7L);
+            }
+            return libro;
+        });
+    }</pre>
+</section>
+
+<section id="paso-36">
+<header class="opener r5"><h2>Prueba un POST que funciona</h2><div class="set"><b>036</b>/038 <span class="rar">RETO</span></div></header>
+<p>Con el <code>BeforeEach</code> completo vamos a empezar con los tests. Primero ponemos <code>@Test</code> y abrimos un método de tipo <code>void</code>. Le ponemos <code>throws Exception</code> para que JUnit pueda informar si falla la petición. El nombre del método podría ser cualquiera, pero si podemos explicar qué prueba, mejor.</p>
+<p>Vale, hemos creado un método, pero ¿ahora qué? Pues este test va a probar nuestro POST. Con <code>mvc.perform(post(...))</code> mandamos el JSON de <code>CUERPO</code> y con los <code>.andExpect(...)</code> le decimos qué debe devolver la respuesta.</p>
+<pre data-f="LibroTests.java · crear el libro">    @Test
+    void crearLibroDevuelveDetalleYLocation() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/libros/7"))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.titulo").value("Don Quijote"))
+                .andExpect(jsonPath("$.editorial.id").value(1))
+                .andExpect(jsonPath("$.editorial.nombre").value("Planeta"))
+                .andExpect(jsonPath("$.autores.length()").value(1))
+                .andExpect(jsonPath("$.autores[0].id").value(3))
+                .andExpect(jsonPath("$.autores[0].nombre").value("Cervantes"))
+                .andExpect(jsonPath("$.ficha.isbn").value("9788420412146"))
+                .andExpect(jsonPath("$.ficha.paginas").value(900))
+                .andExpect(jsonPath("$.ficha.anio").value(1605));
+
+        ArgumentCaptor&lt;Libro&gt; captor = ArgumentCaptor.forClass(Libro.class);
+        verify(libroRepository).save(captor.capture());
+        Libro guardado = captor.getValue();
+        assertSame(editorial, guardado.getEditorial());
+        assertEquals(1, guardado.getAutores().size());
+        assertSame(autor, guardado.getAutores().iterator().next());
+        assertEquals("Don Quijote", guardado.getTitulo());
+        assertEquals(900, guardado.getFicha().getPaginas());
+    }</pre>
+<p>Primero esperamos <b>201 Created</b> y una cabecera <code>Location</code> con la dirección del libro nuevo. Aquí la dirección completa es <code>http://localhost/api/libros/7</code> porque es la que monta el controlador a partir de la petición de MockMvc. Después comprobamos el JSON con <code>jsonPath</code>. El <code>$</code> apunta al principio del JSON y <code>autores[0]</code> al primer autor, porque las posiciones de una lista empiezan en <code>0</code>.</p>
+<p>Una vez hecho esto hacemos un bloque con <code>ArgumentCaptor</code> para ver qué <code>Libro</code> le pasó el servicio a <code>save()</code> y comprobar que llevaba los datos correctos. Este bloque lo podríamos omitir y poner <code>verify(libroRepository).save(any(Libro.class))</code> para saber que el repo recibió la llamada. Ya que estamos, también podemos mirar qué datos llevaba.</p>
+<ul>
+<li><code>ArgumentCaptor.forClass(Libro.class)</code> crea un capturador para el libro.</li>
+<li><code>verify(libroRepository).save(captor.capture())</code> comprueba que <code>save</code> se llamó una vez y captura el libro que recibió. Con <code>captor.getValue()</code> recuperamos ese objeto.</li>
+<li><code>assertSame(...)</code> comprueba que el libro apunta a la misma editorial y al mismo autor que preparamos para la prueba.</li>
+<li><code>assertEquals(...)</code> comprueba los valores que esperamos, como el título y el número de páginas.</li>
+</ul>
+
+<h3>Añadir otro autor sin perder al anterior</h3>
+<p>Vamos a probar también que, al añadir un autor, se conserva el que ya estaba. Preparamos un libro que ya tiene al autor <code>2</code> y mandamos un POST para añadir al autor <code>3</code>. Aquí los dos ID van en la URL de <a href="#s24">asociar autor</a>.</p>
+<pre data-f="LibroTests.java · conservar al autor anterior">    @Test
+    void asociarAutorConservaAlAutorAnterior() throws Exception {
+        Libro libro = new Libro("Don Quijote");
+        libro.setId(7L);
+        Autor otroAutor = new Autor("Otro autor", "Española");
+        otroAutor.setId(2L);
+        libro.addAutor(otroAutor);
+        when(libroRepository.findById(7L)).thenReturn(Optional.of(libro));
+
+        mvc.perform(post("/api/libros/7/autores/3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.autores.length()").value(2))
+                .andExpect(jsonPath("$.autores[*].id", containsInAnyOrder(2, 3)));
+    }</pre>
+<p>Esperamos <b>200 OK</b> y dos autores. ¿Y por qué aquí ponemos <code>autores[*].id</code>? Porque queremos revisar todos los ID de la lista. <code>containsInAnyOrder(2, 3)</code> comprueba que están los dos, vengan en el orden que vengan.</p>
+</section>
+
+<section id="paso-37">
+<header class="opener r5"><h2>Prueba datos inválidos y el valor mínimo</h2><div class="set"><b>037</b>/038 <span class="rar">RETO</span></div></header>
+<p>Ahora vamos a seguir comprobando cosas. Vamos a mirar que se rechacen los datos inválidos sin consultar los repositorios. Para ello usamos un test parametrizado o <code>@ParameterizedTest</code>. Lo usamos porque vamos a probar varios datos erróneos. <code>@ValueSource</code> nos permite pasar varios JSON y JUnit ejecuta el test una vez por cada JSON.</p>
+<pre data-f="LibroTests.java · POST con datos inválidos">    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":null,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":null,\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"   \",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":0,\"anio\":1605}}"
+    })
+    void rechazarDatosInvalidosSinConsultarRepositorios(String cuerpo) throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(libroRepository, editorialRepository, autorRepository);
+    }</pre>
+<p>Y ahora seguimos el mismo procedimiento. Primero creamos nuestro método, luego el <code>mvc.perform</code> y luego las comprobaciones de la respuesta. Lo que cambia es <code>String cuerpo</code>. Lo de <code>cuerpo</code> podría llamarse de otra forma. Ahí se va a asignar por posición el valor de cada JSON del <code>ValueSource</code>. Usamos <code>String</code> porque <code>strings</code> proporciona cadenas de texto.</p>
+<p>Los ejemplos mandan una editorial nula u omitida, un título nulo, vacío o en blanco, y una ficha con cero páginas. En cada caso esperamos <b>400 Bad Request</b>. Con <code>verifyNoInteractions(...)</code> comprobamos que la validación del <a href="#s26">paso 28</a> rechazó el cuerpo antes de consultar los repos.</p>
+
+<h3>Permitir el mínimo de páginas</h3>
+<p>Vale, ya hemos probado que cero páginas devuelve <code>400</code>. Ahora vamos a comprobar qué pasa con una página. Mandamos el JSON directamente en <code>.content(...)</code> porque queremos enviar <code>"paginas": 1</code> y en <code>CUERPO</code> tenemos <code>900</code>. La editorial y el autor ya existen gracias a lo que preparamos en <code>@BeforeEach</code>.</p>
+<p>Como <code>@Min(1)</code> permite una página, el POST tiene que devolver <b>201 Created</b>. Eso es lo que comprobamos con <code>.andExpect(status().isCreated())</code>.</p>
+<pre data-f="LibroTests.java · aceptar una página">    @Test
+    void permiteLaCantidadMinimaDePaginas() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "titulo": "Don Quijote",
+                                    "editorialId": 1,
+                                    "autoresIds": [3],
+                                    "ficha": {"isbn": "9788420412146", "paginas": 1, "anio": 1605}
+                                }
+                                """))
+                .andExpect(status().isCreated());
+    }</pre>
+</section>
+
+<section id="paso-38">
+<header class="opener r5"><h2>Prueba el 404 y el 409 y ejecuta la clase</h2><div class="set"><b>038</b>/038 <span class="rar">RETO</span></div></header>
+<h3>La editorial no existe</h3>
+<p>En <code>@BeforeEach</code> le habíamos dicho al mock que devolviera la editorial <code>1</code>. Para este test cambiamos su respuesta a <code>Optional.empty()</code>, que significa que la busca y no la encuentra. Mandamos <code>CUERPO</code> y esperamos <b>404 Not Found</b>. Después, con <code>verifyNoInteractions(autorRepository, libroRepository)</code>, comprobamos que el servicio se paró al buscar la editorial. Si la editorial no existe, ya no hace falta buscar al autor ni guardar el libro.</p>
+
+<h3>El autor no existe</h3>
+<p>Seguimos el mismo procedimiento, pero esta vez hacemos que el repo de autores devuelva <code>Optional.empty()</code> al buscar al autor <code>3</code>. La editorial sí existe, así que el servicio pasa la primera búsqueda y se para en la segunda. También esperamos <b>404 Not Found</b>. Aquí ponemos <code>verifyNoInteractions(libroRepository)</code> para comprobar que se detiene antes de guardar el libro.</p>
+<pre data-f="LibroTests.java · los dos casos de 404">    @Test
+    void editorialInexistenteDevuelve404() throws Exception {
+        when(editorialRepository.findById(1L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(autorRepository, libroRepository);
+    }
+
+    @Test
+    void autorInexistenteDevuelve404() throws Exception {
+        when(autorRepository.findById(3L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(libroRepository);
+    }</pre>
+
+<h3>La editorial ya tiene libros</h3>
+<p>Aquí la editorial existe y tiene un libro. Lo simulamos con <code>thenReturn(true)</code> en <code>existsById(1L)</code> y con <code>thenReturn(1L)</code> en <code>countByEditorialId(1L)</code>. Como la operación es <code>DELETE /api/editoriales/1</code>, montamos MockMvc alrededor de <code>EditorialController</code> y conectamos su servicio con los mismos repos simulados.</p>
+<p>Al mandar el DELETE esperamos <b>409 Conflict</b>. Luego comprobamos con <code>verify(editorialRepository, never()).deleteById(1L)</code> que el servicio no intentó borrar la editorial. En este ejercicio, repetir la asociación de un autor al mismo libro se resuelve con el <code>Set</code>. El caso de conflicto de la biblioteca es el borrado de la editorial con libros.</p>
+<pre data-f="LibroTests.java · conflicto al borrar">    @Test
+    void editorialConLibrosDevuelve409SinBorrar() throws Exception {
+        EditorialServiceImpl servicio = new EditorialServiceImpl();
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        EditorialController controlador = new EditorialController();
+        ReflectionTestUtils.setField(controlador, "editorialService", servicio);
+        MockMvc mvcEditorial = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        when(editorialRepository.existsById(1L)).thenReturn(true);
+        when(libroRepository.countByEditorialId(1L)).thenReturn(1L);
+
+        mvcEditorial.perform(delete("/api/editoriales/1"))
+                .andExpect(status().isConflict());
+
+        verify(editorialRepository, never()).deleteById(1L);
+    }</pre>
+
+<h3 id="test-biblioteca-completo" data-indice="Archivo completo y ejecución">Archivo completo y ejecución</h3>
+<p>Si has ido copiando pasito a pasito, puedes comparar tu clase con la de abajo. Si prefieres pegar el archivo entero, sustituye el contenido de <code>LibroTests.java</code> por este bloque.</p>
+<details><summary>Ver LibroTests.java completo</summary>
+<pre data-f="src/test/java/edu/rico/biblioteca/controller/LibroTests.java">package edu.rico.biblioteca.controller;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import edu.rico.biblioteca.entity.Autor;
+import edu.rico.biblioteca.entity.Editorial;
+import edu.rico.biblioteca.entity.Libro;
+import edu.rico.biblioteca.repository.IAutorRepository;
+import edu.rico.biblioteca.repository.IEditorialRepository;
+import edu.rico.biblioteca.repository.ILibroRepository;
+import edu.rico.biblioteca.service.impl.EditorialServiceImpl;
+import edu.rico.biblioteca.service.impl.LibroServiceImpl;
+
+class LibroTests {
+
+    private static final String CUERPO = """
+            {
+                "titulo": "Don Quijote",
+                "editorialId": 1,
+                "autoresIds": [3],
+                "ficha": {"isbn": "9788420412146", "paginas": 900, "anio": 1605}
+            }
+            """;
+
+    private ILibroRepository libroRepository;
+    private IEditorialRepository editorialRepository;
+    private IAutorRepository autorRepository;
+    private MockMvc mvc;
+    private Editorial editorial;
+    private Autor autor;
+
+    @BeforeEach
+    void preparar() {
+        libroRepository = mock(ILibroRepository.class);
+        editorialRepository = mock(IEditorialRepository.class);
+        autorRepository = mock(IAutorRepository.class);
+
+        LibroServiceImpl servicio = new LibroServiceImpl();
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "autorRepo", autorRepository);
+
+        LibroController controlador = new LibroController();
+        ReflectionTestUtils.setField(controlador, "libroService", servicio);
+        mvc = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        editorial = new Editorial("Planeta", "España");
+        editorial.setId(1L);
+        autor = new Autor("Cervantes", "Española");
+        autor.setId(3L);
+
+        when(editorialRepository.findById(1L)).thenReturn(Optional.of(editorial));
+        when(autorRepository.findById(3L)).thenReturn(Optional.of(autor));
+
+        when(libroRepository.save(any(Libro.class))).thenAnswer(llamada -&gt; {
+            Libro libro = llamada.getArgument(0);
+            if (libro.getId() == null) {
+                libro.setId(7L);
+            }
+            return libro;
+        });
+    }
+
+    @Test
+    void crearLibroDevuelveDetalleYLocation() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/libros/7"))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.titulo").value("Don Quijote"))
+                .andExpect(jsonPath("$.editorial.id").value(1))
+                .andExpect(jsonPath("$.editorial.nombre").value("Planeta"))
+                .andExpect(jsonPath("$.autores.length()").value(1))
+                .andExpect(jsonPath("$.autores[0].id").value(3))
+                .andExpect(jsonPath("$.autores[0].nombre").value("Cervantes"))
+                .andExpect(jsonPath("$.ficha.isbn").value("9788420412146"))
+                .andExpect(jsonPath("$.ficha.paginas").value(900))
+                .andExpect(jsonPath("$.ficha.anio").value(1605));
+
+        ArgumentCaptor&lt;Libro&gt; captor = ArgumentCaptor.forClass(Libro.class);
+        verify(libroRepository).save(captor.capture());
+        Libro guardado = captor.getValue();
+        assertSame(editorial, guardado.getEditorial());
+        assertEquals(1, guardado.getAutores().size());
+        assertSame(autor, guardado.getAutores().iterator().next());
+        assertEquals("Don Quijote", guardado.getTitulo());
+        assertEquals(900, guardado.getFicha().getPaginas());
+    }
+
+    @Test
+    void asociarAutorConservaAlAutorAnterior() throws Exception {
+        Libro libro = new Libro("Don Quijote");
+        libro.setId(7L);
+        Autor otroAutor = new Autor("Otro autor", "Española");
+        otroAutor.setId(2L);
+        libro.addAutor(otroAutor);
+        when(libroRepository.findById(7L)).thenReturn(Optional.of(libro));
+
+        mvc.perform(post("/api/libros/7/autores/3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.autores.length()").value(2))
+                .andExpect(jsonPath("$.autores[*].id", containsInAnyOrder(2, 3)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":null,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":null,\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"   \",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":0,\"anio\":1605}}"
+    })
+    void rechazarDatosInvalidosSinConsultarRepositorios(String cuerpo) throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(libroRepository, editorialRepository, autorRepository);
+    }
+
+    @Test
+    void permiteLaCantidadMinimaDePaginas() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "titulo": "Don Quijote",
+                                    "editorialId": 1,
+                                    "autoresIds": [3],
+                                    "ficha": {"isbn": "9788420412146", "paginas": 1, "anio": 1605}
+                                }
+                                """))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void editorialInexistenteDevuelve404() throws Exception {
+        when(editorialRepository.findById(1L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(autorRepository, libroRepository);
+    }
+
+    @Test
+    void autorInexistenteDevuelve404() throws Exception {
+        when(autorRepository.findById(3L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(libroRepository);
+    }
+
+    @Test
+    void editorialConLibrosDevuelve409SinBorrar() throws Exception {
+        EditorialServiceImpl servicio = new EditorialServiceImpl();
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        EditorialController controlador = new EditorialController();
+        ReflectionTestUtils.setField(controlador, "editorialService", servicio);
+        MockMvc mvcEditorial = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        when(editorialRepository.existsById(1L)).thenReturn(true);
+        when(libroRepository.countByEditorialId(1L)).thenReturn(1L);
+
+        mvcEditorial.perform(delete("/api/editoriales/1"))
+                .andExpect(status().isConflict());
+
+        verify(editorialRepository, never()).deleteById(1L);
+    }
+}</pre>
+</details>
+<p>Desde la carpeta del proyecto que contiene el <code>pom.xml</code>, abre la terminal y ejecuta el comando. <code>-Dtest=LibroTests</code> selecciona la clase que acabamos de escribir.</p>
+<pre data-f="PowerShell · carpeta biblioteca">.\mvnw.cmd "-Dtest=LibroTests" test</pre>
+<p>JUnit ejecuta una vez cada método con <code>@Test</code> y una vez por cada JSON del parametrizado. En total deben salir <b>12 casos</b>. Si falla alguno, busca el nombre del método y los valores esperado y real en <code>target/surefire-reports</code>.</p>
 </section>
 
 </main>
@@ -3563,7 +4061,7 @@ Cliente ◀── 200 + LibroResponseDTO</pre>
 
 <nav class="dock" id="dock" aria-label="Controles de lectura">
   <button type="button" class="idx" id="dock-idx" aria-controls="menu">Índice</button>
-  <span class="count" id="dock-count" aria-live="polite">000/033</span>
+  <span class="count" id="dock-count" aria-live="polite">000/038</span>
   <button type="button" id="dock-repaso" aria-pressed="false">Modo repaso</button>
   <a href="#inicio">Arriba</a>
 </nav>

@@ -1,0 +1,55 @@
+<section id="paso-34">
+<h2>34 Crea el archivo y prepara los imports</h2>
+<h3 id="crear-archivo-test" data-indice="Crear el archivo en VS Code">Cómo crear <code>LibroTests.java</code> en VS Code</h3>
+<p class="paso">1. Abre en VS Code el proyecto <code>biblioteca</code>, la carpeta que contiene <code>pom.xml</code>. Vamos a la carpeta de tests, <code>src/test/java</code>, y abrimos el paquete <code>edu.rico.biblioteca</code>.</p>
+<p class="paso">2. Clic derecho sobre <code>edu.rico.biblioteca</code> → <b>New Java Package</b>. Escribe <code>controller</code>. Si ese paquete ya existe en la carpeta de tests, ábrelo.</p>
+<p class="paso">3. Dentro de <code>controller</code>, clic derecho → <b>New Java File → Class</b>. Escribe <code>LibroTests</code>. VS Code crea <code>src/test/java/edu/rico/biblioteca/controller/LibroTests.java</code>.</p>
+
+<p>Ahora necesitaremos identificar qué necesitamos probar. Estamos haciendo un test, pero queremos probar algo concreto. En este caso vamos a empezar con el <code>POST /api/libros</code> del ejercicio de la biblioteca editorial. Es el POST que ya mandamos con Postman en el <a href="#s27">paso 29</a>.</p>
+<p>Una vez sepamos esto vamos a importar lo que nos hace falta. En este caso va a ser Mockito, MockMvc y JUnit.</p>
+
+<h3>¿Por qué necesitamos estas herramientas?</h3>
+<p>Pues muy fácil. Cuando hacemos el POST seguimos el recorrido de siempre.</p>
+<p><b>Cliente → Controlador → Servicio → Repositorio JPA → Base de datos</b></p>
+<p>Sin embargo, haciendo este test queremos trabajar con datos que preparemos nosotros. Ahí entra Mockito, que simula los repos de JPA. Además, el cliente también lo sustituimos. Cuando lo probamos a mano usamos Postman, y haciendo estos tests usamos MockMvc. JUnit organiza y ejecuta las pruebas.</p>
+<p><b>MockMvc → Controlador → Servicio → Repositorios simulados con Mockito</b></p>
+
+<h3>Vamos a importar las herramientas</h3>
+<p>Usa los DTO con las anotaciones de validación del <a href="#s26">paso 28</a>. Así los casos de JSON inválido pasan por las mismas reglas que la API.</p>
+<p>Si te faltan estas librerías, añade la dependencia de pruebas al <code>pom.xml</code> de la biblioteca, dentro de <code>&lt;dependencies&gt;</code>. El <code>scope</code> <code>test</code> hace que Maven la use para las pruebas.</p>
+<pre data-f="pom.xml · dentro de dependencies">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</pre>
+<p>El <code>static</code> es para poder usar las cosas sin tener que nombrar a la clase cada vez. Por ejemplo, podemos poner <code>assertEquals(...)</code> directamente. El <code>*</code> agrupa los miembros estáticos de esa clase. En lo que sigue vamos viendo para qué sirve cada uno.</p>
+<pre data-f="LibroTests.java · paquete e imports">package edu.rico.biblioteca.controller;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import edu.rico.biblioteca.entity.Autor;
+import edu.rico.biblioteca.entity.Editorial;
+import edu.rico.biblioteca.entity.Libro;
+import edu.rico.biblioteca.repository.IAutorRepository;
+import edu.rico.biblioteca.repository.IEditorialRepository;
+import edu.rico.biblioteca.repository.ILibroRepository;
+import edu.rico.biblioteca.service.impl.EditorialServiceImpl;
+import edu.rico.biblioteca.service.impl.LibroServiceImpl;</pre>
+<p>Pon el paquete y los imports al principio del archivo, por encima de <code>class LibroTests</code>. Los próximos pasos van dentro de esa clase. En el <a href="#test-biblioteca-completo">paso 38</a> tienes el archivo entero para comprobar cómo queda.</p>
+</section>

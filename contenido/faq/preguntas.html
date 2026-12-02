@@ -1,6 +1,6 @@
 <!-- PREGUNTAS FRECUENTES (página faq.html y #/faq en el archivo único).
      Cada <section class="tema"> es un tema: su <h2> es el nombre que sale en los filtros.
-     data-parte dice de qué parte de la guía sale el tema (1, 2, 3 o «varias») y le da su color: el de esa parte en la guía.
+     data-parte dice de qué parte de la guía sale el tema (1, 2, 3, 5 o «varias») y le da su color: el de esa parte en la guía.
      Cada pregunta es un <details class="faq" id="...">: el <summary> es la pregunta y el <div class="resp">, la respuesta.
      data-claves (opcional) añade palabras para el buscador que no salen en el texto (sinónimos, nombres en inglés...).
      Enlaces: {{COMPLETA}}paso-12 lleva a la guía completa y {{EJ}}solucion-2 a los ejercicios (construir.py los completa). -->
@@ -788,6 +788,120 @@ List&lt;Paciente&gt; findAll();</pre>
 </ul>
 <p>Comprueba el código de cada respuesta, no solo que «no da error»: un 200 donde esperabas un 404 también es un fallo.</p>
 <p class="ver"><a href="{{COMPLETA}}s27">Paso 29 · Probar con Postman o curl</a></p>
+</div>
+</details>
+</section>
+
+<section class="tema" id="tema-tests" data-parte="5">
+<h2>Tests con JUnit, Mockito y MockMvc</h2>
+
+<details class="faq" id="tests-herramientas" data-claves="mockmvc junit mockito postman spring starter prueba test">
+<summary>¿Qué hace cada herramienta en el test?</summary>
+<div class="resp">
+<ul>
+<li><b>JUnit</b> organiza y ejecuta las pruebas. Encuentra métodos con <code>@Test</code>, ejecuta la preparación y comprueba aserciones como <code>assertEquals</code>.</li>
+<li><b>Mockito</b> crea repositorios simulados. Podemos elegir qué responden y comprobar qué llamadas recibieron.</li>
+<li><b>MockMvc</b> envía la petición al controlador desde Java y comprueba la respuesta HTTP. Es como pulsar <b>Send</b> en Postman y comprobar el resultado desde el test.</li>
+</ul>
+<p>El recorrido es MockMvc → controlador → servicio → repositorios simulados.</p>
+<p class="ver"><a href="{{COMPLETA}}paso-34">Paso 34 · Herramientas de pruebas</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-import-static" data-claves="import static wildcard asterisco junit mockito assertions mockmvc">
+<summary>¿Qué significa <code>import static</code> y se pueden juntar los imports?</summary>
+<div class="resp">
+<p><code>import static</code> permite usar un miembro estático directamente. Así escribes <code>assertEquals(esperado, real)</code> en vez de <code>Assertions.assertEquals(esperado, real)</code>. El <code>*</code> agrupa los miembros de la clase indicada.</p>
+<pre data-f="Imports estáticos">import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;</pre>
+<p>Las anotaciones, como <code>@Test</code> o <code>@BeforeEach</code>, siguen llevando un import normal. Un asterisco de paquete no incluye sus subpaquetes.</p>
+<p class="ver"><a href="{{COMPLETA}}paso-34">Paso 34 · Imports del test</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-cuerpo" data-claves="private static final string cuerpo json comillas constante">
+<summary>¿Por qué guardamos el JSON en <code>private static final String CUERPO</code>?</summary>
+<div class="resp">
+<p>Para reutilizar el mismo JSON en varios POST mediante <code>.content(CUERPO)</code>. <code>private</code> limita el acceso a la clase, <code>static</code> comparte el campo entre sus instancias y <code>final</code> impide reasignarlo. Las tres comillas de un bloque de texto de Java dejan escribir el JSON con sus comillas normales.</p>
+<p class="ver"><a href="{{COMPLETA}}paso-35">Paso 35 · Preparar el JSON</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-mvc" data-claves="modelo vista controlador mvc mock mvc rest json">
+<summary>¿Qué es MVC y para qué usamos MockMvc si nuestra API devuelve JSON?</summary>
+<div class="resp">
+<p>El modelo contiene los datos, el controlador recibe la petición y la vista presenta los datos en pantalla. En nuestra API REST el controlador devuelve los datos como JSON. Spring MVC sigue encargándose de encontrar el método que corresponde a la ruta, leer el cuerpo y construir la respuesta.</p>
+<p>MockMvc prueba ese recorrido desde Java sin arrancar el servidor. En <code>private MockMvc mvc;</code>, <code>MockMvc</code> es el tipo y <code>mvc</code> es el nombre que le damos al campo.</p>
+<p class="ver"><a href="{{COMPLETA}}paso-35">Paso 35 · MVC en una API REST</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-before-each" data-claves="beforeeach preparar void preparartest inicializar for">
+<summary>¿De dónde sale <code>void preparar()</code> y cuándo se ejecuta?</summary>
+<div class="resp">
+<p>Lo escribimos nosotros. <code>void</code> quiere decir que el método no devuelve valor, y <code>preparar</code> es el nombre que elegimos. <code>@BeforeEach</code> hace que JUnit lo llame antes de cada prueba, incluidos los casos de un test parametrizado. Piensa en un <code>for</code> que para cada prueba primero llama a <code>preparar()</code> y luego la ejecuta.</p>
+<p class="ver"><a href="{{COMPLETA}}paso-35">Paso 35 · Preparación común</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-mocks" data-claves="mock autowired repositorio simulado declarar campo null">
+<summary>¿Por qué declaramos el repo y luego usamos <code>mock(...)</code>?</summary>
+<div class="resp">
+<p><code>private IActorRepository actorRepository;</code> declara dónde guardaremos el repositorio. Después, <code>mock(IActorRepository.class)</code> crea un objeto simulado que implementa esa interfaz. Con él podemos decir qué devolverá <code>findById</code> y comprobar si alguien lo llamó.</p>
+<p>En este montaje creamos el servicio a mano y le pasamos los mocks. <code>@Autowired</code> encarga la asignación a Spring cuando carga su contexto.</p>
+<p class="ver"><a href="{{EJ}}solucion-3">Solucionario de Cine · Los tres mocks</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-standalone" data-claves="reflectiontestutils setfield standalonesetup build inyectar controlador new">
+<summary>¿Qué hacen <code>ReflectionTestUtils.setField</code> y <code>standaloneSetup</code>?</summary>
+<div class="resp">
+<p><code>ReflectionTestUtils.setField(controlador, "peliculaService", servicio)</code> pone el servicio en el campo privado del controlador creado con <code>new</code>. Después, <code>MockMvcBuilders.standaloneSetup(controlador).build()</code> crea el objeto que usará ese controlador cuando llamemos a <code>mvc.perform(...)</code>.</p>
+<p class="ver"><a href="{{EJ}}solucion-3">Solucionario de Cine · Conectar el servicio y MockMvc</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-datos-optional" data-claves="when thenreturn optional of empty findbyid newid mockito setid constructor">
+<summary>¿Por qué creamos una película y un actor y los envolvemos en <code>Optional</code>?</summary>
+<div class="resp">
+<p>Los repos simulados necesitan objetos que devolver. Creamos los objetos en memoria y les ponemos el ID con <code>setId</code>. Con <code>when(...).thenReturn(Optional.of(...))</code> decimos qué objeto encuentra el mock para cada ID. El repositorio devuelve un <code>Optional</code> porque una búsqueda puede encontrar un objeto o devolver <code>Optional.empty()</code>.</p>
+<p>En el caso exitoso configuramos la película y el actor como existentes. Para probar un <code>404</code>, cambiamos una de las dos búsquedas a <code>Optional.empty()</code>.</p>
+<p class="ver"><a href="{{EJ}}solucion-3">Solucionario de Cine · Datos y casos 404</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-json-path" data-claves="jsonpath reparto array posiciones indice length cliente post">
+<summary>¿Por qué ponemos <code>reparto[0]</code> y <code>reparto[1]</code>?</summary>
+<div class="resp">
+<p>Porque <code>reparto</code> es una lista y las posiciones empiezan en cero. Creamos primero un reparto con el actor <code>2</code> y luego mandamos un POST para añadir al actor <code>3</code>. Comprobamos que en este escenario quedan los dos. En <code>$.reparto[0].actorId</code>, <code>$</code> es la raíz del JSON y <code>[0]</code> selecciona la primera participación.</p>
+<p class="ver"><a href="{{EJ}}solucion-3">Solucionario de Cine · Respuesta del POST</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-captor" data-claves="argumentcaptor capture getvalue verify save any class assertsame assertequals asercion">
+<summary>¿Para qué sirve <code>ArgumentCaptor</code>? ¿Puedo quitarlo?</summary>
+<div class="resp">
+<p>Sirve para recuperar el reparto que el servicio pasó a <code>save()</code>. <code>verify(...).save(captor.capture())</code> comprueba que recibió una llamada. Después, <code>getValue()</code> te permite revisar sus datos. <code>assertSame</code> comprueba si son los mismos objetos y <code>assertEquals</code> compara los valores.</p>
+<p>Si solo necesitas comprobar que se llamó una vez a <code>save</code>, puedes escribir <code>verify(repartoRepository).save(any(Reparto.class))</code>. <code>Reparto.class</code> indica el tipo de argumento que esperas.</p>
+<p class="ver"><a href="{{COMPLETA}}paso-36">Paso 36 · Capturar el argumento de save</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-value-source" data-claves="parameterizedtest value source valuesource string cuerpo strings parametro orden argumentos junit">
+<summary>¿Cómo llega cada JSON de <code>@ValueSource</code> a <code>String cuerpo</code>?</summary>
+<div class="resp">
+<p><code>@ParameterizedTest</code> le dice a JUnit que ejecute varias veces el método. <code>@ValueSource(strings = {...})</code> aporta una cadena por ejecución. JUnit asigna los argumentos por posición, así que el primer argumento llega al primer parámetro. Puedes llamar a ese parámetro <code>cuerpo</code> o <code>json</code>.</p>
+<p class="ver"><a href="{{COMPLETA}}paso-37">Paso 37 · Probar varios JSON con un método</a></p>
+</div>
+</details>
+
+<details class="faq" id="tests-verificaciones-errores" data-claves="verifynointeractions never 400 404 409 salario cero negativo mockito">
+<summary>¿Qué diferencia hay entre <code>verifyNoInteractions</code> y <code>never()</code>?</summary>
+<div class="resp">
+<p><code>verifyNoInteractions(repositorio)</code> exige que el mock no reciba ninguna llamada. Por ejemplo, si el personaje está en blanco, el servicio rechaza los datos antes de buscar la película o al actor. <code>verify(repartoRepository, never()).save(any(Reparto.class))</code> comprueba que no se llamó a <code>save</code>. En el caso del duplicado, el servicio sí consultó al repositorio para detectarlo.</p>
+<p class="ver"><a href="{{EJ}}solucion-3">Solucionario de Cine · Rechazos y conflicto</a></p>
 </div>
 </details>
 </section>

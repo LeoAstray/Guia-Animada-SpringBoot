@@ -17,6 +17,7 @@ La guía está partida en archivos pequeños. **Editas el contenido y luego cons
 │   ├── parte-2-el-puente/      pasos 18 y 19
 │   ├── parte-3-api-rest/       pasos 20 a 32
 │   ├── parte-4-ejercicios/     el paso 33: solo un enlace a la sección de ejercicios
+│   ├── parte-5-tests/          pasos 34 a 38 con el proyecto de la biblioteca editorial
 │   ├── ejercicios/             los ejercicios: un enunciado y su solucionario por ejercicio (ver más abajo)
 │   ├── faq/preguntas.html      las preguntas frecuentes (ver más abajo)
 │   └── resumen/                los resúmenes de cada paso para la guía resumida (ver más abajo)
@@ -108,7 +109,8 @@ contenido/resumen/
 ├── pasos-parte-1.html     resumen de los pasos 1 a 17
 ├── pasos-parte-2.html     pasos 18 y 19
 ├── pasos-parte-3.html     pasos 20 a 32
-└── pasos-parte-4.html     paso 33
+├── pasos-parte-4.html     paso 33
+└── pasos-parte-5.html     pasos 34 a 38
 
 plantillas/
 ├── plantilla-completa.html   esqueleto de la guía completa

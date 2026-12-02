@@ -23,7 +23,7 @@ PLANTILLAS = os.path.join(AQUI, 'plantillas')
 RECURSOS = os.path.join(AQUI, 'recursos')             # css/, js/, fuentes/, img/ y paginas/
 SALIDA = os.path.join(AQUI, 'guia')                   # las cuatro páginas generadas para la carpeta
 ARCHIVO_UNICO = 'Guia_Animada_SpringBoot_DataJPA_y_REST.html'
-RAREZA = {1: 'COMÚN', 2: 'RARA', 3: 'HOLO', 4: 'RETO'}
+RAREZA = {1: 'COMÚN', 2: 'RARA', 3: 'HOLO', 4: 'RETO', 5: 'RETO'}
 LINEAS_PARA_PLEGAR = 60   # los bloques de código más largos van dentro de un desplegable
 
 
@@ -286,7 +286,8 @@ if (window.ANCLA_INICIAL) location.hash = window.ANCLA_INICIAL;
 
 # ---------------------------------------------------------------- preguntas frecuentes
 
-PARTES_FAQ = {'1': 'Parte 1 · Data JPA', '2': 'Parte 2 · El puente', '3': 'Parte 3 · API REST', 'varias': 'Toda la guía'}
+PARTES_FAQ = {'1': 'Parte 1 · Data JPA', '2': 'Parte 2 · El puente', '3': 'Parte 3 · API REST',
+              '5': 'Parte 5 · Tests desde cero', 'varias': 'Toda la guía'}
 
 
 def construir_faq():
@@ -302,7 +303,7 @@ def construir_faq():
         chips.append('      <a class="chip" href="#%s" data-parte="%s" aria-current="false">%s <span>%d</span></a>'
                      % (m.group(1), parte, m.group(3), n))
         if parte and parte not in PARTES_FAQ:
-            print('  AVISO: el tema %s tiene data-parte="%s"; usa 1, 2, 3 o varias' % (m.group(1), parte))
+            print('  AVISO: el tema %s tiene data-parte="%s"; usa %s' % (m.group(1), parte, ', '.join(PARTES_FAQ)))
     for m in re.finditer(r'<details class="faq" id="([^"]+)"', texto):
         if m.group(1) in ids:
             print('  AVISO: dos preguntas de la FAQ tienen el mismo id: %s' % m.group(1))

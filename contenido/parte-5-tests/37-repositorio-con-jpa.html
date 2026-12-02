@@ -1,0 +1,40 @@
+<section id="paso-37">
+<h2>37 Prueba datos inválidos y el valor mínimo</h2>
+<p>Ahora vamos a seguir comprobando cosas. Vamos a mirar que se rechacen los datos inválidos sin consultar los repositorios. Para ello usamos un test parametrizado o <code>@ParameterizedTest</code>. Lo usamos porque vamos a probar varios datos erróneos. <code>@ValueSource</code> nos permite pasar varios JSON y JUnit ejecuta el test una vez por cada JSON.</p>
+<pre data-f="LibroTests.java · POST con datos inválidos">    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":null,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":null,\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"   \",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":0,\"anio\":1605}}"
+    })
+    void rechazarDatosInvalidosSinConsultarRepositorios(String cuerpo) throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(libroRepository, editorialRepository, autorRepository);
+    }</pre>
+<p>Y ahora seguimos el mismo procedimiento. Primero creamos nuestro método, luego el <code>mvc.perform</code> y luego las comprobaciones de la respuesta. Lo que cambia es <code>String cuerpo</code>. Lo de <code>cuerpo</code> podría llamarse de otra forma. Ahí se va a asignar por posición el valor de cada JSON del <code>ValueSource</code>. Usamos <code>String</code> porque <code>strings</code> proporciona cadenas de texto.</p>
+<p>Los ejemplos mandan una editorial nula u omitida, un título nulo, vacío o en blanco, y una ficha con cero páginas. En cada caso esperamos <b>400 Bad Request</b>. Con <code>verifyNoInteractions(...)</code> comprobamos que la validación del <a href="#s26">paso 28</a> rechazó el cuerpo antes de consultar los repos.</p>
+
+<h3>Permitir el mínimo de páginas</h3>
+<p>Vale, ya hemos probado que cero páginas devuelve <code>400</code>. Ahora vamos a comprobar qué pasa con una página. Mandamos el JSON directamente en <code>.content(...)</code> porque queremos enviar <code>"paginas": 1</code> y en <code>CUERPO</code> tenemos <code>900</code>. La editorial y el autor ya existen gracias a lo que preparamos en <code>@BeforeEach</code>.</p>
+<p>Como <code>@Min(1)</code> permite una página, el POST tiene que devolver <b>201 Created</b>. Eso es lo que comprobamos con <code>.andExpect(status().isCreated())</code>.</p>
+<pre data-f="LibroTests.java · aceptar una página">    @Test
+    void permiteLaCantidadMinimaDePaginas() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "titulo": "Don Quijote",
+                                    "editorialId": 1,
+                                    "autoresIds": [3],
+                                    "ficha": {"isbn": "9788420412146", "paginas": 1, "anio": 1605}
+                                }
+                                """))
+                .andExpect(status().isCreated());
+    }</pre>
+</section>

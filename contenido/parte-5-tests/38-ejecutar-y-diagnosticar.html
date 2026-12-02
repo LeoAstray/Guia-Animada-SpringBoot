@@ -1,0 +1,252 @@
+<section id="paso-38">
+<h2>38 Prueba el 404 y el 409 y ejecuta la clase</h2>
+<h3>La editorial no existe</h3>
+<p>En <code>@BeforeEach</code> le habíamos dicho al mock que devolviera la editorial <code>1</code>. Para este test cambiamos su respuesta a <code>Optional.empty()</code>, que significa que la busca y no la encuentra. Mandamos <code>CUERPO</code> y esperamos <b>404 Not Found</b>. Después, con <code>verifyNoInteractions(autorRepository, libroRepository)</code>, comprobamos que el servicio se paró al buscar la editorial. Si la editorial no existe, ya no hace falta buscar al autor ni guardar el libro.</p>
+
+<h3>El autor no existe</h3>
+<p>Seguimos el mismo procedimiento, pero esta vez hacemos que el repo de autores devuelva <code>Optional.empty()</code> al buscar al autor <code>3</code>. La editorial sí existe, así que el servicio pasa la primera búsqueda y se para en la segunda. También esperamos <b>404 Not Found</b>. Aquí ponemos <code>verifyNoInteractions(libroRepository)</code> para comprobar que se detiene antes de guardar el libro.</p>
+<pre data-f="LibroTests.java · los dos casos de 404">    @Test
+    void editorialInexistenteDevuelve404() throws Exception {
+        when(editorialRepository.findById(1L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(autorRepository, libroRepository);
+    }
+
+    @Test
+    void autorInexistenteDevuelve404() throws Exception {
+        when(autorRepository.findById(3L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(libroRepository);
+    }</pre>
+
+<h3>La editorial ya tiene libros</h3>
+<p>Aquí la editorial existe y tiene un libro. Lo simulamos con <code>thenReturn(true)</code> en <code>existsById(1L)</code> y con <code>thenReturn(1L)</code> en <code>countByEditorialId(1L)</code>. Como la operación es <code>DELETE /api/editoriales/1</code>, montamos MockMvc alrededor de <code>EditorialController</code> y conectamos su servicio con los mismos repos simulados.</p>
+<p>Al mandar el DELETE esperamos <b>409 Conflict</b>. Luego comprobamos con <code>verify(editorialRepository, never()).deleteById(1L)</code> que el servicio no intentó borrar la editorial. En este ejercicio, repetir la asociación de un autor al mismo libro se resuelve con el <code>Set</code>. El caso de conflicto de la biblioteca es el borrado de la editorial con libros.</p>
+<pre data-f="LibroTests.java · conflicto al borrar">    @Test
+    void editorialConLibrosDevuelve409SinBorrar() throws Exception {
+        EditorialServiceImpl servicio = new EditorialServiceImpl();
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        EditorialController controlador = new EditorialController();
+        ReflectionTestUtils.setField(controlador, "editorialService", servicio);
+        MockMvc mvcEditorial = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        when(editorialRepository.existsById(1L)).thenReturn(true);
+        when(libroRepository.countByEditorialId(1L)).thenReturn(1L);
+
+        mvcEditorial.perform(delete("/api/editoriales/1"))
+                .andExpect(status().isConflict());
+
+        verify(editorialRepository, never()).deleteById(1L);
+    }</pre>
+
+<h3 id="test-biblioteca-completo" data-indice="Archivo completo y ejecución">Archivo completo y ejecución</h3>
+<p>Si has ido copiando pasito a pasito, puedes comparar tu clase con la de abajo. Si prefieres pegar el archivo entero, sustituye el contenido de <code>LibroTests.java</code> por este bloque.</p>
+<details><summary>Ver LibroTests.java completo</summary>
+<pre data-f="src/test/java/edu/rico/biblioteca/controller/LibroTests.java">package edu.rico.biblioteca.controller;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import edu.rico.biblioteca.entity.Autor;
+import edu.rico.biblioteca.entity.Editorial;
+import edu.rico.biblioteca.entity.Libro;
+import edu.rico.biblioteca.repository.IAutorRepository;
+import edu.rico.biblioteca.repository.IEditorialRepository;
+import edu.rico.biblioteca.repository.ILibroRepository;
+import edu.rico.biblioteca.service.impl.EditorialServiceImpl;
+import edu.rico.biblioteca.service.impl.LibroServiceImpl;
+
+class LibroTests {
+
+    private static final String CUERPO = """
+            {
+                "titulo": "Don Quijote",
+                "editorialId": 1,
+                "autoresIds": [3],
+                "ficha": {"isbn": "9788420412146", "paginas": 900, "anio": 1605}
+            }
+            """;
+
+    private ILibroRepository libroRepository;
+    private IEditorialRepository editorialRepository;
+    private IAutorRepository autorRepository;
+    private MockMvc mvc;
+    private Editorial editorial;
+    private Autor autor;
+
+    @BeforeEach
+    void preparar() {
+        libroRepository = mock(ILibroRepository.class);
+        editorialRepository = mock(IEditorialRepository.class);
+        autorRepository = mock(IAutorRepository.class);
+
+        LibroServiceImpl servicio = new LibroServiceImpl();
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "autorRepo", autorRepository);
+
+        LibroController controlador = new LibroController();
+        ReflectionTestUtils.setField(controlador, "libroService", servicio);
+        mvc = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        editorial = new Editorial("Planeta", "España");
+        editorial.setId(1L);
+        autor = new Autor("Cervantes", "Española");
+        autor.setId(3L);
+
+        when(editorialRepository.findById(1L)).thenReturn(Optional.of(editorial));
+        when(autorRepository.findById(3L)).thenReturn(Optional.of(autor));
+
+        when(libroRepository.save(any(Libro.class))).thenAnswer(llamada -&gt; {
+            Libro libro = llamada.getArgument(0);
+            if (libro.getId() == null) {
+                libro.setId(7L);
+            }
+            return libro;
+        });
+    }
+
+    @Test
+    void crearLibroDevuelveDetalleYLocation() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/libros/7"))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.titulo").value("Don Quijote"))
+                .andExpect(jsonPath("$.editorial.id").value(1))
+                .andExpect(jsonPath("$.editorial.nombre").value("Planeta"))
+                .andExpect(jsonPath("$.autores.length()").value(1))
+                .andExpect(jsonPath("$.autores[0].id").value(3))
+                .andExpect(jsonPath("$.autores[0].nombre").value("Cervantes"))
+                .andExpect(jsonPath("$.ficha.isbn").value("9788420412146"))
+                .andExpect(jsonPath("$.ficha.paginas").value(900))
+                .andExpect(jsonPath("$.ficha.anio").value(1605));
+
+        ArgumentCaptor&lt;Libro&gt; captor = ArgumentCaptor.forClass(Libro.class);
+        verify(libroRepository).save(captor.capture());
+        Libro guardado = captor.getValue();
+        assertSame(editorial, guardado.getEditorial());
+        assertEquals(1, guardado.getAutores().size());
+        assertSame(autor, guardado.getAutores().iterator().next());
+        assertEquals("Don Quijote", guardado.getTitulo());
+        assertEquals(900, guardado.getFicha().getPaginas());
+    }
+
+    @Test
+    void asociarAutorConservaAlAutorAnterior() throws Exception {
+        Libro libro = new Libro("Don Quijote");
+        libro.setId(7L);
+        Autor otroAutor = new Autor("Otro autor", "Española");
+        otroAutor.setId(2L);
+        libro.addAutor(otroAutor);
+        when(libroRepository.findById(7L)).thenReturn(Optional.of(libro));
+
+        mvc.perform(post("/api/libros/7/autores/3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.autores.length()").value(2))
+                .andExpect(jsonPath("$.autores[*].id", containsInAnyOrder(2, 3)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":null,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":null,\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"   \",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":900,\"anio\":1605}}",
+            "{\"titulo\":\"Don Quijote\",\"editorialId\":1,\"autoresIds\":[3],\"ficha\":{\"isbn\":\"9788420412146\",\"paginas\":0,\"anio\":1605}}"
+    })
+    void rechazarDatosInvalidosSinConsultarRepositorios(String cuerpo) throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(libroRepository, editorialRepository, autorRepository);
+    }
+
+    @Test
+    void permiteLaCantidadMinimaDePaginas() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "titulo": "Don Quijote",
+                                    "editorialId": 1,
+                                    "autoresIds": [3],
+                                    "ficha": {"isbn": "9788420412146", "paginas": 1, "anio": 1605}
+                                }
+                                """))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void editorialInexistenteDevuelve404() throws Exception {
+        when(editorialRepository.findById(1L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(autorRepository, libroRepository);
+    }
+
+    @Test
+    void autorInexistenteDevuelve404() throws Exception {
+        when(autorRepository.findById(3L)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(libroRepository);
+    }
+
+    @Test
+    void editorialConLibrosDevuelve409SinBorrar() throws Exception {
+        EditorialServiceImpl servicio = new EditorialServiceImpl();
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        EditorialController controlador = new EditorialController();
+        ReflectionTestUtils.setField(controlador, "editorialService", servicio);
+        MockMvc mvcEditorial = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        when(editorialRepository.existsById(1L)).thenReturn(true);
+        when(libroRepository.countByEditorialId(1L)).thenReturn(1L);
+
+        mvcEditorial.perform(delete("/api/editoriales/1"))
+                .andExpect(status().isConflict());
+
+        verify(editorialRepository, never()).deleteById(1L);
+    }
+}</pre>
+</details>
+<p>Desde la carpeta del proyecto que contiene el <code>pom.xml</code>, abre la terminal y ejecuta el comando. <code>-Dtest=LibroTests</code> selecciona la clase que acabamos de escribir.</p>
+<pre data-f="PowerShell · carpeta biblioteca">.\mvnw.cmd "-Dtest=LibroTests" test</pre>
+<p>JUnit ejecuta una vez cada método con <code>@Test</code> y una vez por cada JSON del parametrizado. En total deben salir <b>12 casos</b>. Si falla alguno, busca el nombre del método y los valores esperado y real en <code>target/surefire-reports</code>.</p>
+</section>

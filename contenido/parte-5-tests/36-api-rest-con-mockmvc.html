@@ -1,0 +1,58 @@
+<section id="paso-36">
+<h2>36 Prueba un POST que funciona</h2>
+<p>Con el <code>BeforeEach</code> completo vamos a empezar con los tests. Primero ponemos <code>@Test</code> y abrimos un método de tipo <code>void</code>. Le ponemos <code>throws Exception</code> para que JUnit pueda informar si falla la petición. El nombre del método podría ser cualquiera, pero si podemos explicar qué prueba, mejor.</p>
+<p>Vale, hemos creado un método, pero ¿ahora qué? Pues este test va a probar nuestro POST. Con <code>mvc.perform(post(...))</code> mandamos el JSON de <code>CUERPO</code> y con los <code>.andExpect(...)</code> le decimos qué debe devolver la respuesta.</p>
+<pre data-f="LibroTests.java · crear el libro">    @Test
+    void crearLibroDevuelveDetalleYLocation() throws Exception {
+        mvc.perform(post("/api/libros")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/libros/7"))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.titulo").value("Don Quijote"))
+                .andExpect(jsonPath("$.editorial.id").value(1))
+                .andExpect(jsonPath("$.editorial.nombre").value("Planeta"))
+                .andExpect(jsonPath("$.autores.length()").value(1))
+                .andExpect(jsonPath("$.autores[0].id").value(3))
+                .andExpect(jsonPath("$.autores[0].nombre").value("Cervantes"))
+                .andExpect(jsonPath("$.ficha.isbn").value("9788420412146"))
+                .andExpect(jsonPath("$.ficha.paginas").value(900))
+                .andExpect(jsonPath("$.ficha.anio").value(1605));
+
+        ArgumentCaptor&lt;Libro&gt; captor = ArgumentCaptor.forClass(Libro.class);
+        verify(libroRepository).save(captor.capture());
+        Libro guardado = captor.getValue();
+        assertSame(editorial, guardado.getEditorial());
+        assertEquals(1, guardado.getAutores().size());
+        assertSame(autor, guardado.getAutores().iterator().next());
+        assertEquals("Don Quijote", guardado.getTitulo());
+        assertEquals(900, guardado.getFicha().getPaginas());
+    }</pre>
+<p>Primero esperamos <b>201 Created</b> y una cabecera <code>Location</code> con la dirección del libro nuevo. Aquí la dirección completa es <code>http://localhost/api/libros/7</code> porque es la que monta el controlador a partir de la petición de MockMvc. Después comprobamos el JSON con <code>jsonPath</code>. El <code>$</code> apunta al principio del JSON y <code>autores[0]</code> al primer autor, porque las posiciones de una lista empiezan en <code>0</code>.</p>
+<p>Una vez hecho esto hacemos un bloque con <code>ArgumentCaptor</code> para ver qué <code>Libro</code> le pasó el servicio a <code>save()</code> y comprobar que llevaba los datos correctos. Este bloque lo podríamos omitir y poner <code>verify(libroRepository).save(any(Libro.class))</code> para saber que el repo recibió la llamada. Ya que estamos, también podemos mirar qué datos llevaba.</p>
+<ul>
+<li><code>ArgumentCaptor.forClass(Libro.class)</code> crea un capturador para el libro.</li>
+<li><code>verify(libroRepository).save(captor.capture())</code> comprueba que <code>save</code> se llamó una vez y captura el libro que recibió. Con <code>captor.getValue()</code> recuperamos ese objeto.</li>
+<li><code>assertSame(...)</code> comprueba que el libro apunta a la misma editorial y al mismo autor que preparamos para la prueba.</li>
+<li><code>assertEquals(...)</code> comprueba los valores que esperamos, como el título y el número de páginas.</li>
+</ul>
+
+<h3>Añadir otro autor sin perder al anterior</h3>
+<p>Vamos a probar también que, al añadir un autor, se conserva el que ya estaba. Preparamos un libro que ya tiene al autor <code>2</code> y mandamos un POST para añadir al autor <code>3</code>. Aquí los dos ID van en la URL de <a href="#s24">asociar autor</a>.</p>
+<pre data-f="LibroTests.java · conservar al autor anterior">    @Test
+    void asociarAutorConservaAlAutorAnterior() throws Exception {
+        Libro libro = new Libro("Don Quijote");
+        libro.setId(7L);
+        Autor otroAutor = new Autor("Otro autor", "Española");
+        otroAutor.setId(2L);
+        libro.addAutor(otroAutor);
+        when(libroRepository.findById(7L)).thenReturn(Optional.of(libro));
+
+        mvc.perform(post("/api/libros/7/autores/3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.autores.length()").value(2))
+                .andExpect(jsonPath("$.autores[*].id", containsInAnyOrder(2, 3)));
+    }</pre>
+<p>Esperamos <b>200 OK</b> y dos autores. ¿Y por qué aquí ponemos <code>autores[*].id</code>? Porque queremos revisar todos los ID de la lista. <code>containsInAnyOrder(2, 3)</code> comprueba que están los dos, vengan en el orden que vengan.</p>
+</section>

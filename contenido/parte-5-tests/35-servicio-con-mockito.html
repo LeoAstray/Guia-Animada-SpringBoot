@@ -1,0 +1,77 @@
+<section id="paso-35">
+<h2>35 Prepara el JSON, los mocks y el controlador</h2>
+<p>Una vez metidas las herramientas vamos a ir pasito a pasito. Primero, algo que nos va a ayudar mucho es hacer una variable para el JSON del POST. Si vamos a necesitar el mismo JSON en varios tests, podemos declararlo una vez y luego llamar a <code>CUERPO</code>.</p>
+<pre data-f="LibroTests.java · dentro de la clase">    private static final String CUERPO = """
+            {
+                "titulo": "Don Quijote",
+                "editorialId": 1,
+                "autoresIds": [3],
+                "ficha": {"isbn": "9788420412146", "paginas": 900, "anio": 1605}
+            }
+            """;
+
+    private ILibroRepository libroRepository;
+    private IEditorialRepository editorialRepository;
+    private IAutorRepository autorRepository;
+    private MockMvc mvc;
+    private Editorial editorial;
+    private Autor autor;</pre>
+<ul>
+<li><code>private</code> limita el acceso a la clase del test.</li>
+<li><code>static</code> hace que <code>CUERPO</code> pertenezca a la clase y se comparta entre sus instancias.</li>
+<li><code>final</code> impide asignarle otro valor.</li>
+<li><code>String</code> indica que el cuerpo es texto. Las tres comillas permiten escribir el JSON tal cual, sin escapar las comillas de cada clave.</li>
+</ul>
+<p>Vale, ya tenemos nuestra variable declarada para hacernos la vida más sencillita. Ahora tenemos que declarar los repos, las entidades y <code>mvc</code> que vamos a usar. Con poner <code>private Tipo variable;</code> ya nos llega para declarar cada campo. Les damos un valor en el siguiente paso.</p>
+
+<h3>¿Qué es MVC?</h3>
+<ul>
+<li><b>Modelo.</b> Contiene los datos, como el título y los autores.</li>
+<li><b>Vista.</b> Es la pantalla que muestra esos datos. En la API de la biblioteca el controlador devuelve JSON.</li>
+<li><b>Controlador.</b> Recibe tu petición y pide o cambia los datos del libro.</li>
+</ul>
+
+<h3>¿Qué hacemos antes de cada test?</h3>
+<p>Vamos a hacer la sección <code>@BeforeEach</code>, que es básicamente lo que se tiene que hacer antes de cada prueba. Se parece a un bucle <code>for</code>. Para cada test, JUnit hace primero lo que está en <code>preparar()</code>.</p>
+<p>Ahora dentro de <code>@BeforeEach</code> vamos a declarar un método que sea <code>void preparar()</code>. ¿Por qué así? <code>void</code> significa que el método no devuelve ningún valor. Su trabajo es dejar preparados los campos. <code>preparar</code> es el nombre del método. Podríamos llamarlo <code>configurarTest</code> y funcionaría igual.</p>
+<p>También vamos a poner unos mocks, que son los repositorios de ejemplo. Creamos el servicio con <code>new LibroServiceImpl()</code> y el controlador con <code>new LibroController()</code>. Usamos el código del servicio y del controlador de la biblioteca con los repos simulados.</p>
+<p>Ahora necesitamos conectar el servicio al controlador para que puedan comunicarse. En un entorno normal lo hacemos con <code>@Autowired</code>. Aquí, como creamos los objetos con <code>new</code>, usamos <code>ReflectionTestUtils.setField(...)</code> para poner los mocks en el servicio y el servicio en el controlador.</p>
+<p>Una vez conectado esto le damos un valor a <code>mvc</code>. Con <code>MockMvcBuilders.standaloneSetup(controlador).build()</code> le estamos diciendo qué controlador debe usar para recibir la petición.</p>
+
+<h3>Dale datos a los repos simulados</h3>
+<p>Ahora lo que tenemos que hacer es crear una editorial y un autor. ¿Por qué los creamos? Pues porque los mocks no tienen datos de la base. Vamos a asignarles objetos para que puedan devolver algo. El ID se lo ponemos con <code>setId</code> porque aquí la base de datos no lo asigna.</p>
+<p>Una vez hecho eso debemos devolver un <code>Optional</code>. Más adelante vamos a querer buscar por ID, porque el POST nos los pide. Con <code>when(...).thenReturn(Optional.of(...))</code> le decimos al mock qué objeto devolver para cada ID.</p>
+<p>También tenemos que preparar <code>save</code>. Con <code>thenAnswer</code> tomamos el libro que el servicio pasa a <code>save</code>, le ponemos el ID <code>7</code> si todavía no lo tiene y devolvemos ese libro. Así podemos comprobar la cabecera <code>Location</code> como si la base hubiera asignado el ID.</p>
+<p>Ahora sí, con todo esto el <code>BeforeEach</code> está completo.</p>
+<pre data-f="LibroTests.java · preparación común">    @BeforeEach
+    void preparar() {
+        libroRepository = mock(ILibroRepository.class);
+        editorialRepository = mock(IEditorialRepository.class);
+        autorRepository = mock(IAutorRepository.class);
+
+        LibroServiceImpl servicio = new LibroServiceImpl();
+        ReflectionTestUtils.setField(servicio, "libroRepo", libroRepository);
+        ReflectionTestUtils.setField(servicio, "editorialRepo", editorialRepository);
+        ReflectionTestUtils.setField(servicio, "autorRepo", autorRepository);
+
+        LibroController controlador = new LibroController();
+        ReflectionTestUtils.setField(controlador, "libroService", servicio);
+        mvc = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        editorial = new Editorial("Planeta", "España");
+        editorial.setId(1L);
+        autor = new Autor("Cervantes", "Española");
+        autor.setId(3L);
+
+        when(editorialRepository.findById(1L)).thenReturn(Optional.of(editorial));
+        when(autorRepository.findById(3L)).thenReturn(Optional.of(autor));
+
+        when(libroRepository.save(any(Libro.class))).thenAnswer(llamada -&gt; {
+            Libro libro = llamada.getArgument(0);
+            if (libro.getId() == null) {
+                libro.setId(7L);
+            }
+            return libro;
+        });
+    }</pre>
+</section>

@@ -39,6 +39,13 @@
         <div class="meta"><span>10 puntos</span></div>
         <div class="acciones"><a class="ver" href="#ejercicio-2">Ver el ejercicio</a> <a class="sol" href="#solucion-2">Ir al solucionario</a></div>
       </article>
+      <article class="ej">
+        <p class="n">EJERCICIO 3</p>
+        <h2>Examen API REST con Spring Boot 4 – Cine (DAW)</h2>
+        <p>CRUD de películas, búsquedas derivadas de Spring Data JPA y relación N:M con datos propios mediante Reparto.</p>
+        <div class="meta"><span>75 minutos</span><span>10 puntos</span></div>
+        <div class="acciones"><a class="ver" href="#ejercicio-3">Ver el ejercicio</a> <a class="sol" href="#solucion-3">Ir al solucionario</a></div>
+      </article>
     </div>
   </section>
 
@@ -2270,6 +2277,1258 @@ consultas    (id_consulta PK, fecha, coste, tipo, seguimiento,
               id_paciente FK -&gt; pacientes)                     dos 1:N hacia Consulta</pre>
 <div class="why"><b>Cómo corregirte.</b> Parte 1 (3 puntos): enums, columnas y restricciones bien, la FK en <code>Medico</code>, <code>mappedBy</code> en <code>Hospital</code>, el constructor de <code>Paciente</code> con el historial y <code>Consulta</code> con sus dos <code>@ManyToOne</code>. Parte 4 (3 puntos): los DTO con sus validaciones, la conversión solo en el servicio, el controlador sin lógica de negocio y los códigos 201, 200, 204, 400, 404 y 409 bien elegidos. Si fallaste en lo de las relaciones, repasa los pasos 11 a 13; si fue en la API, los pasos 18 y 19.</div>
   <nav class="nav pie"><a href="#ejercicio-2">← Volver al enunciado</a> <a href="#">← Todos los ejercicios</a></nav>
+</section>
+
+<section class="panel" id="ejercicio-3">
+  <nav class="nav"><a href="#">← Todos los ejercicios</a> <a href="#solucion-3">Ir al solucionario →</a></nav>
+  <header><p class="n">EJERCICIO 3 · ENUNCIADO</p><h2>Examen API REST con Spring Boot 4 – Cine (DAW)</h2></header>
+<p>Desarrolla en 75 minutos una API REST de cine con Spring Boot 4, Spring Data JPA y MySQL: tres entities (dos unidos por una relación N:M con datos propios), un CRUD completo y consultas por method names.</p>
+<h3>Datos generales</h3>
+<ul>
+<li><strong>Duración:</strong> 75 minutos.</li>
+<li><strong>Tecnología:</strong> Java 17, Spring Boot 4, Spring Data JPA, MySQL, Maven.</li>
+<li><strong>Paquete base:</strong> edu.nombre.examen-cine, con subpaquetes entity, repository, dto, service y controller.</li>
+<li><strong>Entrega:</strong> el proyecto Maven completo comprimido en un .zip (sin la carpeta target).</li>
+</ul>
+<p>Reglas de desarrollo, las mismas que en clase:</p>
+<ol>
+<li>Los controladores nunca devuelven ni reciben @Entity: solo DTOs implementados con record.</li>
+<li>Los servicios se definen con una interfaz (IxxxService) y su implementación (xxxServiceImpl), con @Service, @Transactional y @Autowired.</li>
+<li>Los repositorios extienden JpaRepository y se llaman IxxxRepository.</li>
+<li>Las respuestas HTTP se construyen con ResponseEntity.</li>
+<li>La validación de datos se hace a mano en el servicio. <strong>No se usa </strong><strong>@Valid</strong> ni la dependencia de validación.</li>
+<li>No se usa Lombok: getters, setters y constructores se escriben a mano.</li>
+</ol>
+<p>Reparto orientativo del tiempo:</p>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Bloque</th><th scope="col">Minutos</th></tr>
+<tr><td>Proyecto base y entities</td><td>20</td></tr>
+<tr><td>Repositorios y DTOs</td><td>5</td></tr>
+<tr><td>Servicio</td><td>25</td></tr>
+<tr><td>Controlador</td><td>20</td></tr>
+<tr><td>Pruebas con Postman o curl</td><td>5</td></tr>
+</table></div>
+<h3>Proyecto base</h3>
+<p>Crea un proyecto Maven (o genera uno con Spring Initializr con las dependencias Spring Web, Spring Data JPA y MySQL Driver) con groupId edu.nombre.examen-cine. </p>
+<p>Usa exactamente este pom.xml:</p>
+<pre data-f="pom.xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;parent&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+        &lt;version&gt;4.0.7&lt;/version&gt;
+        &lt;relativePath/&gt;
+    &lt;/parent&gt;
+
+    &lt;groupId&gt;edu.rico&lt;/groupId&gt;
+    &lt;artifactId&gt;examen-cine&lt;/artifactId&gt;
+    &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
+    &lt;name&gt;examen-cine&lt;/name&gt;
+    &lt;description&gt;Examen API REST - Cine&lt;/description&gt;
+
+    &lt;properties&gt;
+        &lt;java.version&gt;17&lt;/java.version&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+            &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+            &lt;scope&gt;runtime&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+
+    &lt;build&gt;
+        &lt;plugins&gt;
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+                &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+            &lt;/plugin&gt;
+        &lt;/plugins&gt;
+    &lt;/build&gt;
+&lt;/project&gt;</pre>
+<p>Copia en src/main/resources/application.properties el siguiente contenido. El puerto MySQL y demás configuraciones podéis modificarlo según vuestros datos con usuario root; la base de datos examen_cine se crea sola si no existe.</p>
+<pre data-f="src/main/resources/application.properties">spring.application.name=examen-cine
+
+# --- Conexión MySQL ---
+spring.datasource.url=jdbc:mysql://localhost:3306/examen_cine?createDatabaseIfNotExist=true&amp;useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=
+
+# --- JPA / Hibernate ---
+# &quot;create-drop&quot; borra y recrea las tablas en cada arranque (así data.sql nunca duplica datos)
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.show-sql=true
+spring.jpa.open-in-view=false
+
+# --- Carga de data.sql ---
+# Hibernate crea primero las tablas y DESPUÉS se ejecuta data.sql
+spring.jpa.defer-datasource-initialization=true
+spring.sql.init.mode=always
+spring.sql.init.data-locations=classpath:data.sql
+spring.sql.init.encoding=UTF-8</pre>
+<p>Copia también el fichero data.sql que te entrega el profesor en src/main/resources. Inserta 8 películas, 10 actores y 19 filas de reparto en las tablas pelicula, actor y reparto, así que tus entities deben mapear exactamente esos nombres de tabla y de columna (ver el apartado siguiente).</p>
+<h3>Modelo de datos</h3>
+<p>Una película tiene muchos actores y un actor trabaja en muchas películas (N:M). </p>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Entity</th><th scope="col">Tabla</th><th scope="col">Atributos (mismo nombre de campo)</th></tr>
+<tr><td>Pelicula</td><td>pelicula</td><td>id (Long, PK autoincremental), titulo (150, no nulo, único), director (100, no nulo), anio (int), duracion (int, minutos)</td></tr>
+<tr><td>Actor</td><td>actor</td><td>id (Long, PK autoincremental), nombre (100, no nulo), nacionalidad (60, no nulo)</td></tr>
+<tr><td>Reparto</td><td>reparto</td><td>id (Long, PK autoincremental), personaje (100, no nulo), salario (double), clave foránea pelicula_id y clave foránea actor_id</td></tr>
+</table></div>
+<p>Relaciones que debes mapear:</p>
+<ul>
+<li>Pelicula 1:N Reparto: Reparto es el lado propietario. Un reparto no existe sin su película, así que al borrar una película debe borrarse su reparto.</li>
+<li>Actor 1:N Reparto: Reparto es el lado propietario. Borrar un reparto nunca debe borrar al actor.</li>
+<li>Todas las relaciones @ManyToOne son LAZY.</li>
+<li>Al añadir un reparto a una película, ambos lados de la relación deben quedar sincronizados en memoria (método auxiliar addReparto en Pelicula).</li>
+</ul>
+<h3>Se pide</h3>
+<p>Todos los endpoints cuelgan (o dependen) de /api/peliculas y están en un único PeliculaController con su IPeliculaService y PeliculaServiceImpl.</p>
+<h4>1. Entities y repositorios</h4>
+<p>Crea los tres entities del apartado anterior con sus relaciones y un repositorio por entity que extienda JpaRepository.</p>
+<h4>2. DTOs</h4>
+<p>Crea estos record en el paquete dto:</p>
+<pre data-f="Records del paquete dto">public record PeliculaListadoDTO(Long id, String titulo, String director, int anio) {}
+
+public record PeliculaRequestDTO(String titulo, String director, int anio, int duracion) {}
+
+public record RepartoDTO(Long actorId, String actor, String personaje, double salario) {}
+
+public record PeliculaDetalleDTO(Long id, String titulo, String director, int anio, int duracion,
+                                 List&lt;RepartoDTO&gt; reparto) {}
+
+public record RepartoRequestDTO(Long actorId, String personaje, double salario) {}</pre>
+<h4>3. CRUD de Pelicula</h4>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Operación</th><th scope="col">Endpoint</th><th scope="col">Cuerpo de la petición</th><th scope="col">Respuesta correcta</th><th scope="col">Otros códigos</th></tr>
+<tr><td>Create</td><td>POST /api/peliculas</td><td>PeliculaRequestDTO</td><td>201 con cabecera Location y PeliculaDetalleDTO</td><td>400 datos inválidos, 409 título duplicado</td></tr>
+<tr><td>Read (lista)</td><td>GET /api/peliculas</td><td>–</td><td>200 con List&lt;PeliculaListadoDTO&gt;</td><td>–</td></tr>
+<tr><td>Read (detalle)</td><td>GET /api/peliculas/{id}</td><td>–</td><td>200 con PeliculaDetalleDTO, incluido su reparto</td><td>404</td></tr>
+<tr><td>Update</td><td>PUT /api/peliculas/{id}</td><td>PeliculaRequestDTO</td><td>200 con PeliculaDetalleDTO</td><td>400, 404, 409 si el nuevo título ya lo tiene otra película</td></tr>
+<tr><td>Delete</td><td>DELETE /api/peliculas/{id}</td><td>–</td><td>204</td><td>404</td></tr>
+</table></div>
+<p>Reglas de validación en el servicio. Si no se cumplen, lanza IllegalArgumentException y el controlador responde 400:</p>
+<ul>
+<li>titulo y director no pueden ser nulos ni estar vacíos.</li>
+<li>anio no puede ser anterior a 1888.</li>
+<li>duracion debe ser mayor que 0.</li>
+</ul>
+<p>Para el título duplicado el servicio lanza IllegalStateException y el controlador responde 409.</p>
+<h4>4. Consultas con method names de JPA</h4>
+<p>Define en el repositorio de películas, solo con el nombre del método y sin @Query:</p>
+<ol>
+<li>Un método que indique si ya existe una película con un título dado, ignorando mayúsculas y minúsculas. Se usa para los 409.</li>
+<li>Un método que devuelva las películas filmadas posteriormente al año que se pase, ordenadas por año de menor a mayor.</li>
+</ol>
+<p>Con el segundo crea el endpoint GET /api/peliculas/buscar/2015. Responde 200 con List&lt;PeliculaListadoDTO&gt;.</p>
+<h4>5. Añadir un actor al reparto (relación N:M)</h4>
+<p>Crea POST /api/peliculas/{id}/reparto con un RepartoRequestDTO en el cuerpo, por ejemplo {&quot;actorId&quot;: 3, &quot;personaje&quot;: &quot;Doctora Lemaire&quot;, &quot;salario&quot;: 80000}. Debe crear una fila de Reparto que une la película con el actor y devolver 201 con Location apuntando a /api/peliculas/{id} y el PeliculaDetalleDTO actualizado.</p>
+<ul>
+<li>400 si actorId es nulo, personaje está vacío o salario es negativo.</li>
+<li>404 si la película o el actor no existen.</li>
+<li>409 si ese actor ya forma parte del reparto de esa película. Para detectarlo, define otro método por nombre en el repositorio de Reparto.</li>
+</ul>
+<h3>Rúbrica de evaluación</h3>
+<p>El examen se puntúa sobre 10. Cada criterio se corrige por separado y admite puntuación parcial.</p>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Criterio</th><th scope="col">Puntos</th><th scope="col">Puntuación completa</th><th scope="col">Puntuación parcial</th></tr>
+<tr><td>1. Entities y relaciones</td><td>2,0</td><td>Tres entities bien anotados (@Entity, @Table, @Id, @GeneratedValue, @Column). Reparto es el lado propietario con dos @ManyToOne(fetch = LAZY) y @JoinColumn. Pelicula y Actor usan @OneToMany(mappedBy). Solo Pelicula tiene cascade = ALL y orphanRemoval = true. Existe addReparto con sincronización de ambos lados.</td><td>0,5 por Pelicula, 0,5 por Actor y 1,0 por Reparto con sus relaciones. Se descuenta 0,5 si hay cascade o orphanRemoval en Actor o en Reparto, y 0,25 si falta LAZY o addReparto.</td></tr>
+<tr><td>2. Repositorios y method names</td><td>1,0</td><td>Tres repositorios que extienden JpaRepository. Los dos métodos pedidos funcionan solo con el nombre. El método del reparto recorre pelicula.id y actor.id.</td><td>0,25 por los tres repositorios y 0,25 por cada method name bien formado. Usar @Query en lugar del nombre no puntúa ese método.</td></tr>
+<tr><td>3. DTOs</td><td>1,0</td><td>Los cinco record están bien definidos. Ningún endpoint expone un @Entity.</td><td>0,2 por record. Si un controlador devuelve un @Entity, se pierde todo el apartado.</td></tr>
+<tr><td>4. Servicio</td><td>1,5</td><td>Interfaz e implementación con @Service. @Transactional(readOnly = true) en las lecturas y @Transactional en las escrituras. El detalle recorre el reparto LAZY dentro de la transacción. La validación lanza IllegalArgumentException y el duplicado IllegalStateException. Optional o boolean para los casos 404.</td><td>0,5 por interfaz con implementación, 0,5 por transacciones correctas y 0,5 por validaciones y excepciones.</td></tr>
+<tr><td>5. CRUD en el controlador</td><td>2,0</td><td>@RestController, @RequestMapping, @PathVariable y @RequestBody bien usados. Cinco endpoints con los códigos pedidos: POST 201 con Location, GET 200 o 404, PUT 200 o 404, DELETE 204 o 404, y 400 o 409 donde corresponde.</td><td>0,4 por endpoint. Se descuenta 0,1 por cada código HTTP incorrecto en ese endpoint.</td></tr>
+<tr><td>6. Búsqueda por años</td><td>0,5</td><td>GET /buscar con @PathVariable o @RequestParam, usa el method name.</td><td>0,25 si funciona pero no ordena</td></tr>
+<tr><td>7. Añadir actor al reparto</td><td>1,5</td><td>Crea la fila de Reparto enlazando película y actor. Responde 201 con Location, 400, 404 y 409 según lo pedido.</td><td>0,5 por crear el reparto correctamente, 0,5 por 404 y 409, y 0,5 por validación y 201 con Location.</td></tr>
+<tr><td>8. Arranque y organización</td><td>0,5</td><td>El proyecto compila y arranca, carga data.sql, usa los paquetes y nombres pedidos y se entrega en un .zip correcto.</td><td>0,25 si arranca pero con nombres o paquetes distintos.</td></tr>
+</table></div>
+<p>Criterios de penalización aplicables sobre la nota total:</p>
+<ul>
+<li>Si el proyecto no compila, la nota máxima es 4.</li>
+<li>Si el proyecto compila pero no arranca por un error de mapeo o de configuración del propio alumno, la nota máxima es 6.</li>
+<li>Código copiado literalmente entre alumnos: se anula el examen de los implicados.</li>
+<li>Si el alumno usa algún plugin o extension para autocompletar Código está suspenso.</li>
+<li>@Valid y la dependencia de validación no se necesitan ni se puntúan.</li>
+</ul>
+<h3>Estructura proyecto Maven</h3>
+<p>El proyecto completo está entregado aparte como un fichero de texto que contenga el nombre y la URL del repositorio de github del alumno con el examen. El examen deberá contener un commit hecho cada 20 minutos. El pom.xml, el application.properties y el data.sql son los del enunciado. Estructura:</p>
+<pre data-f="Estructura del proyecto">examen-cine/
+├── pom.xml
+└── src/main/
+    ├── java/edu/rico/cine/
+    │   ├── ExamenCineApplication.java
+    │   ├── entity/      Pelicula, Actor, Reparto
+    │   ├── repository/  IPeliculaRepository, IActorRepository, IRepartoRepository
+    │   ├── dto/         PeliculaListadoDTO, PeliculaRequestDTO, PeliculaDetalleDTO,
+    │   │                RepartoDTO, RepartoRequestDTO
+    │   ├── service/     IPeliculaService, PeliculaServiceImpl
+    │   └── controller/  PeliculaController
+    └── resources/   application.properties, data.sql</pre>
+  <nav class="nav pie"><a href="#">← Todos los ejercicios</a> <a href="#solucion-3">Ir al solucionario →</a></nav>
+</section>
+
+<section class="panel" id="solucion-3">
+  <nav class="nav"><a href="#ejercicio-3">← Volver al enunciado</a> <a href="#">← Todos los ejercicios</a></nav>
+  <header><p class="n">EJERCICIO 3 · SOLUCIONARIO</p><h2>Examen API REST con Spring Boot 4 – Cine (DAW)</h2></header>
+<p>Este solucionario parte del proyecto de Cine que hiciste. Vamos a mantener las tres entidades, el <code>data.sql</code> y los casos de prueba de reparto. El servicio se queda con las búsquedas, las validaciones y la lógica, y el controlador decide qué respuesta HTTP mandar.</p>
+
+<h3>Proyecto base</h3>
+<p>Usa el <code>pom.xml</code> y el <code>application.properties</code> del enunciado. El POM indica Java 17 y Spring Boot 4.0.7. Para los paquetes seguimos el árbol final del DOCX y usamos <code>edu.rico.cine</code>. El guion se puede usar en el nombre del proyecto <code>examen-cine</code>, y para los paquetes usamos identificadores de Java.</p>
+<p>Esta clase de arranque va en el paquete raíz para que Spring encuentre los componentes que hay debajo.</p>
+
+<pre data-f="src/main/java/edu/rico/cine/ExamenCineApplication.java">package edu.rico.cine;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class ExamenCineApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ExamenCineApplication.class, args);
+    }
+}</pre>
+
+<p>El ZIP ya incluye los datos. Dejamos sus ocho películas, diez actores y diecinueve participaciones. Primero se cargan películas y actores porque las filas de <code>reparto</code> necesitan esos ID.</p>
+
+<details><summary>src/main/resources/data.sql</summary>
+<pre data-f="src/main/resources/data.sql">-- =====================================================
+-- data.sql - Examen API REST (Cine)
+-- Se ejecuta automáticamente al arrancar el proyecto.
+-- Orden: primero las tablas &quot;padre&quot; (pelicula, actor)
+-- y por último la tabla de la relación N:M (reparto).
+-- =====================================================
+
+INSERT INTO pelicula (id, titulo, director, anio, duracion) VALUES
+(1, &#x27;El Faro Perdido&#x27;,        &#x27;Marta Quintana&#x27;,  2019, 112),
+(2, &#x27;Ciudad de Cristal&#x27;,      &#x27;Julián Ferrer&#x27;,   2021, 128),
+(3, &#x27;La Última Estación&#x27;,     &#x27;Marta Quintana&#x27;,  2015, 97),
+(4, &#x27;Sombras en el Desierto&#x27;, &#x27;Ibrahim Nasser&#x27;,  2018, 135),
+(5, &#x27;Rumbo a Ítaca&#x27;,          &#x27;Julián Ferrer&#x27;,   2023, 104),
+(6, &#x27;Noche de Tormenta&#x27;,      &#x27;Elena Vidal&#x27;,     2010, 90),
+(7, &#x27;El Cartógrafo&#x27;,          &#x27;Ibrahim Nasser&#x27;,  2022, 118),
+(8, &#x27;Marea Alta&#x27;,             &#x27;Elena Vidal&#x27;,     2024, 101);
+
+INSERT INTO actor (id, nombre, nacionalidad) VALUES
+(1,  &#x27;Lucía Montero&#x27;,    &#x27;España&#x27;),
+(2,  &#x27;Darío Salvatierra&#x27;,&#x27;Argentina&#x27;),
+(3,  &#x27;Clara Beaumont&#x27;,   &#x27;Francia&#x27;),
+(4,  &#x27;Tomás Aranda&#x27;,     &#x27;México&#x27;),
+(5,  &#x27;Nadia Haddad&#x27;,     &#x27;Líbano&#x27;),
+(6,  &#x27;Pietro Valli&#x27;,     &#x27;Italia&#x27;),
+(7,  &#x27;Irene Solano&#x27;,     &#x27;España&#x27;),
+(8,  &#x27;Hugo Lambert&#x27;,     &#x27;Francia&#x27;),
+(9,  &#x27;Sofía Maldonado&#x27;,  &#x27;Chile&#x27;),
+(10, &#x27;Andrés Paredes&#x27;,   &#x27;Colombia&#x27;);
+
+INSERT INTO reparto (id, personaje, salario, pelicula_id, actor_id) VALUES
+(1,  &#x27;Inés, la farera&#x27;,          45000.00, 1, 1),
+(2,  &#x27;Capitán Duarte&#x27;,           60000.00, 1, 2),
+(3,  &#x27;Voz del narrador&#x27;,         15000.00, 1, 6),
+(4,  &#x27;Dra. Lemaire&#x27;,             80000.00, 2, 3),
+(5,  &#x27;Inspector Rojas&#x27;,          55000.00, 2, 4),
+(6,  &#x27;Mireya&#x27;,                   30000.00, 2, 1),
+(7,  &#x27;Jefa de estación&#x27;,         40000.00, 3, 7),
+(8,  &#x27;Viajero misterioso&#x27;,       35000.00, 3, 8),
+(9,  &#x27;Leila&#x27;,                    70000.00, 4, 5),
+(10, &#x27;Coronel Mansour&#x27;,          65000.00, 4, 6),
+(11, &#x27;Guía beduino&#x27;,             25000.00, 4, 4),
+(12, &#x27;Penélope&#x27;,                 50000.00, 5, 9),
+(13, &#x27;Ulises&#x27;,                   75000.00, 5, 10),
+(14, &#x27;Doctor Valmont&#x27;,           48000.00, 6, 8),
+(15, &#x27;Camille&#x27;,                  52000.00, 6, 3),
+(16, &#x27;Amadeo, el cartógrafo&#x27;,    90000.00, 7, 2),
+(17, &#x27;Zoe&#x27;,                      58000.00, 7, 9),
+(18, &#x27;Patrona del puerto&#x27;,       38000.00, 8, 7),
+(19, &#x27;Marino Gil&#x27;,               42000.00, 8, 10);</pre>
+</details>
+
+<h3>1. Entidades y repositorios</h3>
+<p>El reparto une una película con un actor y tiene dos datos propios, <code>personaje</code> y <code>salario</code>. Por eso es una entidad con dos <code>@ManyToOne</code> y sus columnas <code>pelicula_id</code> y <code>actor_id</code>. Las dos asociaciones se cargan con <code>LAZY</code>.</p>
+<p><code>Pelicula</code> y <code>Actor</code> llevan <code>mappedBy</code>. Solo la película tiene cascada y borrado de huérfanos. Si borramos una película, se borra su reparto. El actor sigue existiendo. En <code>addReparto</code> añadimos a la lista y ponemos la película en el propio reparto para que coincidan los dos lados de esa relación.</p>
+
+<details><summary>src/main/java/edu/rico/cine/entity/Pelicula.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/entity/Pelicula.java">package edu.rico.cine.entity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;pelicula&quot;)
+public class Pelicula {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 150)
+    private String titulo;
+
+    @Column(nullable = false, length = 100)
+    private String director;
+
+    @Column
+    private int anio;
+
+    @Column
+    private int duracion;
+
+    @OneToMany(mappedBy = &quot;pelicula&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;Reparto&gt; repartos = new ArrayList&lt;&gt;();
+
+    public Pelicula() {
+    }
+
+    public Pelicula(String titulo, String director, int anio, int duracion) {
+        this.titulo = titulo;
+        this.director = director;
+        this.anio = anio;
+        this.duracion = duracion;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getDirector() {
+        return director;
+    }
+
+    public void setDirector(String director) {
+        this.director = director;
+    }
+
+    public int getAnio() {
+        return anio;
+    }
+
+    public void setAnio(int anio) {
+        this.anio = anio;
+    }
+
+    public int getDuracion() {
+        return duracion;
+    }
+
+    public void setDuracion(int duracion) {
+        this.duracion = duracion;
+    }
+
+    public List&lt;Reparto&gt; getRepartos() {
+        return repartos;
+    }
+
+    public void setRepartos(List&lt;Reparto&gt; repartos) {
+        this.repartos = repartos;
+    }
+
+    public void addReparto(Reparto reparto) {
+        repartos.add(reparto);
+        reparto.setPelicula(this);
+    }
+}</pre>
+</details>
+
+<details><summary>src/main/java/edu/rico/cine/entity/Actor.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/entity/Actor.java">package edu.rico.cine.entity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;actor&quot;)
+public class Actor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String nombre;
+
+    @Column(nullable = false, length = 60)
+    private String nacionalidad;
+
+    @OneToMany(mappedBy = &quot;actor&quot;)
+    private List&lt;Reparto&gt; repartos = new ArrayList&lt;&gt;();
+
+    public Actor() {
+    }
+
+    public Actor(String nombre, String nacionalidad, List&lt;Reparto&gt; repartos) {
+        this.nombre = nombre;
+        this.nacionalidad = nacionalidad;
+        this.repartos = repartos;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getNacionalidad() {
+        return nacionalidad;
+    }
+
+    public void setNacionalidad(String nacionalidad) {
+        this.nacionalidad = nacionalidad;
+    }
+
+    public List&lt;Reparto&gt; getRepartos() {
+        return repartos;
+    }
+
+    public void setRepartos(List&lt;Reparto&gt; repartos) {
+        this.repartos = repartos;
+    }
+
+}</pre>
+</details>
+
+<details><summary>src/main/java/edu/rico/cine/entity/Reparto.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/entity/Reparto.java">package edu.rico.cine.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;reparto&quot;)
+public class Reparto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String personaje;
+
+    @Column
+    private double salario;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;pelicula_id&quot;)
+    private Pelicula pelicula;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;actor_id&quot;)
+    private Actor actor;
+
+    public Reparto() {
+    }
+
+    public Reparto(String personaje, double salario, Pelicula pelicula, Actor actor) {
+        this.personaje = personaje;
+        this.salario = salario;
+        this.pelicula = pelicula;
+        this.actor = actor;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getPersonaje() {
+        return personaje;
+    }
+
+    public void setPersonaje(String personaje) {
+        this.personaje = personaje;
+    }
+
+    public double getSalario() {
+        return salario;
+    }
+
+    public void setSalario(double salario) {
+        this.salario = salario;
+    }
+
+    public Pelicula getPelicula() {
+        return pelicula;
+    }
+
+    public void setPelicula(Pelicula pelicula) {
+        this.pelicula = pelicula;
+    }
+
+    public Actor getActor() {
+        return actor;
+    }
+
+    public void setActor(Actor actor) {
+        this.actor = actor;
+    }
+
+}</pre>
+</details>
+
+<p>Cada repositorio extiende <code>JpaRepository</code>. El de películas pregunta si un título ya existe, busca duplicados excluyendo el ID actual al actualizar y ordena las películas posteriores al año indicado. El de reparto pregunta por las dos claves a la vez. Spring Data interpreta esos nombres y construye las consultas.</p>
+
+<details><summary>src/main/java/edu/rico/cine/repository/IPeliculaRepository.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/repository/IPeliculaRepository.java">package edu.rico.cine.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.rico.cine.entity.Pelicula;
+
+public interface IPeliculaRepository extends JpaRepository&lt;Pelicula, Long&gt; {
+    boolean existsByTituloIgnoreCase(String titulo);
+    boolean existsByTituloIgnoreCaseAndIdNot(String titulo, Long id);
+    List&lt;Pelicula&gt; findByAnioGreaterThanOrderByAnioAsc(Integer anio);
+}</pre>
+</details>
+
+<details><summary>src/main/java/edu/rico/cine/repository/IActorRepository.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/repository/IActorRepository.java">package edu.rico.cine.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.rico.cine.entity.Actor;
+
+public interface IActorRepository extends JpaRepository&lt;Actor, Long&gt; {
+
+}</pre>
+</details>
+
+<details><summary>src/main/java/edu/rico/cine/repository/IRepartoRepository.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/repository/IRepartoRepository.java">package edu.rico.cine.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.rico.cine.entity.Reparto;
+
+public interface IRepartoRepository extends JpaRepository&lt;Reparto, Long&gt; {
+    boolean existsByPeliculaIdAndActorId(Long peliculaId, Long actorId);
+}</pre>
+</details>
+
+<h3>2. DTOs</h3>
+<p>En el controlador usamos records. La petición contiene los campos que manda el cliente. La lista devuelve el resumen de cada película y el detalle incluye el reparto. Este último lleva el ID y el nombre del actor junto con su personaje y salario.</p>
+
+<pre data-f="src/main/java/edu/rico/cine/dto/PeliculaListadoDTO.java">package edu.rico.cine.dto;
+
+public record PeliculaListadoDTO(Long id, String titulo, String director, int anio) {}</pre>
+
+<pre data-f="src/main/java/edu/rico/cine/dto/PeliculaRequestDTO.java">package edu.rico.cine.dto;
+
+public record PeliculaRequestDTO(String titulo, String director, int anio, int duracion) {}</pre>
+
+<pre data-f="src/main/java/edu/rico/cine/dto/RepartoDTO.java">package edu.rico.cine.dto;
+
+public record RepartoDTO(Long actorId, String actor, String personaje, double salario) {}</pre>
+
+<pre data-f="src/main/java/edu/rico/cine/dto/PeliculaDetalleDTO.java">package edu.rico.cine.dto;
+
+import java.util.List;
+
+public record PeliculaDetalleDTO(Long id, String titulo, String director, int anio, int duracion,
+                                 List&lt;RepartoDTO&gt; reparto) {}</pre>
+
+<pre data-f="src/main/java/edu/rico/cine/dto/RepartoRequestDTO.java">package edu.rico.cine.dto;
+
+public record RepartoRequestDTO(Long actorId, String personaje, double salario) {}</pre>
+
+<h3>3. CRUD de película</h3>
+<p>La interfaz dice qué operaciones ofrece el servicio y qué devuelve cada una. La implementación valida los datos a mano antes de escribir. Devuelve <code>Optional.empty()</code> o <code>false</code> si el recurso no existe. Lanza <code>IllegalArgumentException</code> cuando los datos son inválidos e <code>IllegalStateException</code> si hay un conflicto.</p>
+<p>Las lecturas usan <code>@Transactional(readOnly = true)</code> y las escrituras <code>@Transactional</code>. Así, cuando construimos el DTO de detalle podemos leer el reparto y sus actores dentro de la transacción, que es cuando las asociaciones <code>LAZY</code> se pueden cargar.</p>
+
+<details><summary>src/main/java/edu/rico/cine/service/IPeliculaService.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/service/IPeliculaService.java">package edu.rico.cine.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import edu.rico.cine.dto.PeliculaDetalleDTO;
+import edu.rico.cine.dto.PeliculaListadoDTO;
+import edu.rico.cine.dto.PeliculaRequestDTO;
+import edu.rico.cine.dto.RepartoRequestDTO;
+
+public interface IPeliculaService {
+    PeliculaDetalleDTO crear(PeliculaRequestDTO dto);
+    List&lt;PeliculaListadoDTO&gt; leerLista();
+    Optional&lt;PeliculaDetalleDTO&gt; leerDetalle(Long id);
+    Optional&lt;PeliculaDetalleDTO&gt; actualizar(Long id, PeliculaRequestDTO dto);
+    boolean eliminar(Long id);
+    List&lt;PeliculaListadoDTO&gt; buscarPorAnio(int anio);
+    Optional&lt;PeliculaDetalleDTO&gt; agregarReparto(Long id, RepartoRequestDTO dto);
+}</pre>
+</details>
+
+<details><summary>src/main/java/edu/rico/cine/service/PeliculaServiceImpl.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/service/PeliculaServiceImpl.java">package edu.rico.cine.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import edu.rico.cine.dto.PeliculaDetalleDTO;
+import edu.rico.cine.dto.PeliculaListadoDTO;
+import edu.rico.cine.dto.PeliculaRequestDTO;
+import edu.rico.cine.dto.RepartoDTO;
+import edu.rico.cine.dto.RepartoRequestDTO;
+import edu.rico.cine.entity.Actor;
+import edu.rico.cine.entity.Pelicula;
+import edu.rico.cine.entity.Reparto;
+import edu.rico.cine.repository.IActorRepository;
+import edu.rico.cine.repository.IPeliculaRepository;
+import edu.rico.cine.repository.IRepartoRepository;
+
+@Service
+public class PeliculaServiceImpl implements IPeliculaService {
+    private final IPeliculaRepository peliculaRepository;
+    private final IActorRepository actorRepository;
+    private final IRepartoRepository repartoRepository;
+
+    @Autowired
+    public PeliculaServiceImpl(IPeliculaRepository peliculaRepository,
+            IActorRepository actorRepository, IRepartoRepository repartoRepository) {
+        this.peliculaRepository = peliculaRepository;
+        this.actorRepository = actorRepository;
+        this.repartoRepository = repartoRepository;
+    }
+
+    @Override
+    @Transactional
+    public PeliculaDetalleDTO crear(PeliculaRequestDTO dto) {
+        validarPelicula(dto);
+        if (peliculaRepository.existsByTituloIgnoreCase(dto.titulo())) {
+            throw new IllegalStateException(&quot;Ya existe una película con ese título&quot;);
+        }
+        Pelicula pelicula = new Pelicula(dto.titulo(), dto.director(), dto.anio(), dto.duracion());
+        return detalle(peliculaRepository.save(pelicula));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;PeliculaListadoDTO&gt; leerLista() {
+        return peliculaRepository.findAll().stream().map(this::listado).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional&lt;PeliculaDetalleDTO&gt; leerDetalle(Long id) {
+        return peliculaRepository.findById(id).map(this::detalle);
+    }
+
+    @Override
+    @Transactional
+    public Optional&lt;PeliculaDetalleDTO&gt; actualizar(Long id, PeliculaRequestDTO dto) {
+        validarPelicula(dto);
+        return peliculaRepository.findById(id).map(pelicula -&gt; {
+            if (peliculaRepository.existsByTituloIgnoreCaseAndIdNot(dto.titulo(), id)) {
+                throw new IllegalStateException(&quot;Otra película ya tiene ese título&quot;);
+            }
+            pelicula.setTitulo(dto.titulo());
+            pelicula.setDirector(dto.director());
+            pelicula.setAnio(dto.anio());
+            pelicula.setDuracion(dto.duracion());
+            return detalle(peliculaRepository.save(pelicula));
+        });
+    }
+
+    @Override
+    @Transactional
+    public boolean eliminar(Long id) {
+        Optional&lt;Pelicula&gt; pelicula = peliculaRepository.findById(id);
+        if (pelicula.isEmpty()) {
+            return false;
+        }
+        peliculaRepository.delete(pelicula.get());
+        return true;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;PeliculaListadoDTO&gt; buscarPorAnio(int anio) {
+        return peliculaRepository.findByAnioGreaterThanOrderByAnioAsc(anio)
+                .stream().map(this::listado).toList();
+    }
+
+    @Override
+    @Transactional
+    public Optional&lt;PeliculaDetalleDTO&gt; agregarReparto(Long id, RepartoRequestDTO dto) {
+        validarReparto(dto);
+
+        Optional&lt;Pelicula&gt; pelicula = peliculaRepository.findById(id);
+        if (pelicula.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional&lt;Actor&gt; actor = actorRepository.findById(dto.actorId());
+        if (actor.isEmpty()) {
+            return Optional.empty();
+        }
+        if (repartoRepository.existsByPeliculaIdAndActorId(id, dto.actorId())) {
+            throw new IllegalStateException(&quot;El actor ya forma parte del reparto&quot;);
+        }
+
+        Pelicula encontrada = pelicula.get();
+        Reparto reparto = new Reparto(dto.personaje(), dto.salario(), encontrada, actor.get());
+        encontrada.addReparto(reparto);
+        repartoRepository.save(reparto);
+        return Optional.of(detalle(encontrada));
+    }
+
+    private void validarPelicula(PeliculaRequestDTO dto) {
+        if (dto.titulo() == null || dto.titulo().isBlank() || dto.titulo().length() &gt; 150) {
+            throw new IllegalArgumentException(&quot;El título debe tener entre 1 y 150 caracteres&quot;);
+        }
+        if (dto.director() == null || dto.director().isBlank() || dto.director().length() &gt; 100) {
+            throw new IllegalArgumentException(&quot;El director debe tener entre 1 y 100 caracteres&quot;);
+        }
+        if (dto.anio() &lt; 1888 || dto.duracion() &lt;= 0) {
+            throw new IllegalArgumentException(&quot;El año mínimo es 1888 y la duración debe ser positiva&quot;);
+        }
+    }
+
+    private void validarReparto(RepartoRequestDTO dto) {
+        if (dto.actorId() == null || dto.personaje() == null || dto.personaje().isBlank()
+                || dto.personaje().length() &gt; 100 || !Double.isFinite(dto.salario()) || dto.salario() &lt; 0) {
+            throw new IllegalArgumentException(&quot;Datos de reparto inválidos&quot;);
+        }
+    }
+
+    private PeliculaListadoDTO listado(Pelicula pelicula) {
+        return new PeliculaListadoDTO(pelicula.getId(), pelicula.getTitulo(),
+                pelicula.getDirector(), pelicula.getAnio());
+    }
+
+    private PeliculaDetalleDTO detalle(Pelicula pelicula) {
+        List&lt;RepartoDTO&gt; reparto = pelicula.getRepartos().stream()
+                .map(papel -&gt; new RepartoDTO(papel.getActor().getId(), papel.getActor().getNombre(),
+                        papel.getPersonaje(), papel.getSalario()))
+                .toList();
+        return new PeliculaDetalleDTO(pelicula.getId(), pelicula.getTitulo(), pelicula.getDirector(),
+                pelicula.getAnio(), pelicula.getDuracion(), reparto);
+    }
+}</pre>
+</details>
+
+<p>El controlador pasa el cuerpo de la petición al servicio y construye un <code>ResponseEntity</code>. En el caso de creación pone <code>201</code> y construye <code>Location</code> con el ID creado. <code>ResponseEntity.of</code> devuelve <code>200</code> con los datos o <code>404</code> si recibe un <code>Optional.empty()</code>. Los dos métodos con <code>@ExceptionHandler</code> traducen los errores del servicio a <code>400</code> y <code>409</code>.</p>
+
+<details><summary>src/main/java/edu/rico/cine/controller/PeliculaController.java</summary>
+<pre data-f="src/main/java/edu/rico/cine/controller/PeliculaController.java">package edu.rico.cine.controller;
+
+import java.net.URI;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import edu.rico.cine.dto.PeliculaDetalleDTO;
+import edu.rico.cine.dto.PeliculaListadoDTO;
+import edu.rico.cine.dto.PeliculaRequestDTO;
+import edu.rico.cine.dto.RepartoRequestDTO;
+import edu.rico.cine.service.IPeliculaService;
+
+@RestController
+@RequestMapping(&quot;/api/peliculas&quot;)
+public class PeliculaController {
+    @Autowired
+    private IPeliculaService peliculaService;
+
+    @PostMapping
+    public ResponseEntity&lt;PeliculaDetalleDTO&gt; crear(@RequestBody PeliculaRequestDTO dto) {
+        PeliculaDetalleDTO creada = peliculaService.crear(dto);
+        return ResponseEntity.created(URI.create(&quot;/api/peliculas/&quot; + creada.id())).body(creada);
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;PeliculaListadoDTO&gt;&gt; leerLista() {
+        return ResponseEntity.ok(peliculaService.leerLista());
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;PeliculaDetalleDTO&gt; leerDetalle(@PathVariable Long id) {
+        return ResponseEntity.of(peliculaService.leerDetalle(id));
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;PeliculaDetalleDTO&gt; actualizar(@PathVariable Long id,
+            @RequestBody PeliculaRequestDTO dto) {
+        return ResponseEntity.of(peliculaService.actualizar(id, dto));
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminar(@PathVariable Long id) {
+        if (peliculaService.eliminar(id)) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @GetMapping(&quot;/buscar/{anio}&quot;)
+    public ResponseEntity&lt;List&lt;PeliculaListadoDTO&gt;&gt; buscarPorAnio(@PathVariable int anio) {
+        return ResponseEntity.ok(peliculaService.buscarPorAnio(anio));
+    }
+
+    @PostMapping(&quot;/{id}/reparto&quot;)
+    public ResponseEntity&lt;PeliculaDetalleDTO&gt; agregarReparto(@PathVariable Long id,
+            @RequestBody RepartoRequestDTO dto) {
+        return peliculaService.agregarReparto(id, dto)
+                .map(detalle -&gt; ResponseEntity.created(URI.create(&quot;/api/peliculas/&quot; + id)).body(detalle))
+                .orElseGet(() -&gt; ResponseEntity.notFound().build());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity&lt;Void&gt; datosInvalidos() {
+        return ResponseEntity.badRequest().build();
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity&lt;Void&gt; conflicto() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).build();
+    }
+}</pre>
+</details>
+
+<h3>4. Buscar películas por año</h3>
+<p><code>GreaterThan</code> significa estrictamente posterior al año que mandamos. <code>OrderByAnioAsc</code> ordena los resultados de menor a mayor. Con el <code>data.sql</code> del proyecto, <code>GET /api/peliculas/buscar/2015</code> devuelve los años <code>[2018, 2019, 2021, 2022, 2023, 2024]</code>. La película de 2015 queda fuera.</p>
+
+<h3>5. Añadir un actor al reparto</h3>
+<p>Primero comprobamos el JSON en el servicio. Después buscamos la película y el actor y consultamos <code>existsByPeliculaIdAndActorId</code>. Si el actor todavía puede añadirse, creamos el <code>Reparto</code>, lo añadimos a la lista de la película y llamamos a <code>save</code>. El controlador devuelve <code>201</code>, <code>Location</code> apunta a la película y el cuerpo lleva el detalle actualizado.</p>
+
+<h3>Prueba la API con los datos iniciales</h3>
+<p>Arranca el proyecto desde la carpeta que contiene el <code>pom.xml</code>. En Postman crea un <code>POST http://localhost:8080/api/peliculas/1/reparto</code> y elige <b>Body → raw → JSON</b>. Los datos de partida aún no tienen al actor 3 en la película 1.</p>
+<pre data-f="Body de POST /api/peliculas/1/reparto">{"actorId": 3, "personaje": "Doctora Lemaire", "salario": 80000}</pre>
+<p>La primera vez debe responder <code>201</code>. Si lo repites con la misma película y el mismo actor, espera <code>409</code>. Para un <code>400</code> prueba un personaje en blanco, y para un <code>404</code> usa un ID de película que no esté en el <code>data.sql</code>.</p>
+
+
+<h3>Tests del POST de reparto desde cero</h3>
+<p>Primer paso, vamos a crear el archivo para los tests. En <code>src/test/java</code> abre el paquete de pruebas <code>edu.rico.cine</code>. Clic derecho → <b>New Java Package</b> y escribe <code>controller</code>. Dentro hacemos <b>New Java File → Class</b> y escribimos <code>PeliculaRepartoTests</code>.</p>
+<p>Ahora necesitamos identificar qué vamos a probar. Vamos a probar <code>POST /api/peliculas/{id}/reparto</code>. Cuando hacemos el POST a mano, el recorrido es <b>Postman → Controlador → Servicio → Repositorios JPA → Base de datos</b>. Para el test va a ser <b>MockMvc → Controlador → Servicio → Repositorios simulados con Mockito</b>.</p>
+<p>¿Por qué esas herramientas? MockMvc hace de cliente para mandar la petición desde Java. Mockito simula los repos, así podemos decidir qué nos devuelven sin tocar la base de datos. JUnit organiza y ejecuta las pruebas y nos dice cuáles pasan.</p>
+<p>Para practicar los tests automáticos, mete esta dependencia dentro de <code>&lt;dependencies&gt;</code> del POM. Con <code>scope</code> <code>test</code> queda disponible al compilar y ejecutar las pruebas.</p>
+<pre data-f="pom.xml · dependencia de pruebas">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</pre>
+<h4>Importar las herramientas</h4>
+<p>Vamos a importar las herramientas. El <code>static</code> es para poder usar las cosas sin nombrar a la clase cada vez. <code>Assertions.*</code> nos permite usar <code>assertEquals</code> y <code>assertSame</code>. <code>Mockito.*</code> nos da <code>mock</code>, <code>when</code>, <code>verify</code>, <code>any</code> y <code>never</code>. Con <code>MockMvcRequestBuilders.*</code> construimos el <code>post</code> y con <code>MockMvcResultMatchers.*</code> miramos el <code>status</code>, la cabecera y el <code>jsonPath</code>.</p>
+
+<pre data-f="PeliculaRepartoTests.java · imports">package edu.rico.cine.controller;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.ArrayList;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import edu.rico.cine.entity.Actor;
+import edu.rico.cine.entity.Pelicula;
+import edu.rico.cine.entity.Reparto;
+import edu.rico.cine.repository.IActorRepository;
+import edu.rico.cine.repository.IPeliculaRepository;
+import edu.rico.cine.repository.IRepartoRepository;
+import edu.rico.cine.service.PeliculaServiceImpl;</pre>
+
+<h4>Preparar el JSON y declarar los campos</h4>
+<p>Una vez metidas las herramientas vamos a ir pasito a pasito. Primero hacemos una variable para el JSON, así cuando necesitemos mandar el mismo POST podemos poner <code>.content(CUERPO)</code>.</p>
+<ul>
+<li><code>private</code> limita el acceso a la clase del test.</li>
+<li><code>static</code> hace que <code>CUERPO</code> pertenezca a la clase y se comparta entre sus instancias.</li>
+<li><code>final</code> impide asignarle otro valor.</li>
+<li><code>String</code> indica que el cuerpo es texto. Las tres comillas permiten escribir el JSON tal cual, sin escapar las comillas de cada clave.</li>
+</ul>
+<p>Vale, ya tenemos nuestra variable declarada para hacernos la vida más sencillita. Después declaramos los repos, las entidades y <code>mvc</code> con <code>private Tipo variable;</code>. Eso declara el campo. El valor se lo damos en <code>preparar()</code>.</p>
+
+<h4>¿Qué es MVC?</h4>
+<ul>
+<li><b>Modelo.</b> Contiene los datos, como el título y los actores.</li>
+<li><b>Vista.</b> Es la pantalla que muestra esos datos. Nuestra API devuelve JSON.</li>
+<li><b>Controlador.</b> Recibe la petición y pide los datos de la película o que se añada el reparto.</li>
+</ul>
+<p>En <code>private MockMvc mvc;</code>, <code>MockMvc</code> es la herramienta y <code>mvc</code> es el nombre que le damos a la variable.</p>
+
+<pre data-f="PeliculaRepartoTests.java · campos">    private static final String CUERPO = &quot;&quot;&quot;
+            {&quot;actorId&quot;: 3, &quot;personaje&quot;: &quot;Doctora Lemaire&quot;, &quot;salario&quot;: 80000}
+            &quot;&quot;&quot;;
+
+    private IPeliculaRepository peliculaRepository;
+    private IActorRepository actorRepository;
+    private IRepartoRepository repartoRepository;
+    private MockMvc mvc;
+    private Pelicula pelicula;
+    private Actor actor;</pre>
+
+<h4>Hacer el BeforeEach</h4>
+<p>Ahora vamos a hacer <code>@BeforeEach</code>, que es lo que se tiene que hacer antes de cada test. Se parece a un <code>for</code>. Por cada prueba, JUnit llama primero a <code>preparar()</code>. <code>void</code> significa que no devuelve ningún valor y <code>preparar</code> es el nombre que elegimos. Podríamos llamarlo <code>configurarTest</code> y funcionaría igual.</p>
+<p>Primero hacemos los tres mocks con <code>mock(... .class)</code>. Son los repos de ejemplo. Creamos el servicio y el controlador con <code>new</code>. El servicio ejecuta su código real con los repos que le pasamos por el constructor.</p>
+<p>Ahora necesitamos conectar el servicio al controlador. En un entorno normal lo hacemos con <code>@Autowired</code>. Como aquí creamos el controlador con <code>new</code>, usamos <code>ReflectionTestUtils.setField(controlador, "peliculaService", servicio)</code>. Así ponemos el servicio en ese campo privado. Después, <code>MockMvcBuilders.standaloneSetup(controlador).build()</code> nos da el objeto <code>mvc</code> y le dice qué controlador debe usar.</p>
+<p>Ahora creamos una película y un actor. ¿Por qué? Pues porque los mocks no tienen datos de la base. Así tienen algo que devolver. Hacemos <code>setId</code> porque aquí la base de datos no les asigna el ID. Usamos el constructor de la película para pasarle título, director, año y duración. Para el actor podemos usar el constructor con nombre, nacionalidad y una lista vacía. Lo importante para esta prueba es que tenga el ID <code>3</code> y nombre <code>Actriz</code>.</p>
+<p>Una vez hecho eso debemos devolver un <code>Optional</code>. Más adelante vamos a querer buscar por ID, así que le decimos al mock que cuando reciba <code>findById(1L)</code> devuelva <code>Optional.of(pelicula)</code>, y hacemos lo mismo con el actor. <code>Optional.of</code> significa que hay un objeto y <code>Optional.empty()</code> que la búsqueda no encuentra ninguno.</p>
+
+<pre data-f="PeliculaRepartoTests.java · preparación">    @BeforeEach
+    void preparar() {
+        peliculaRepository = mock(IPeliculaRepository.class);
+        actorRepository = mock(IActorRepository.class);
+        repartoRepository = mock(IRepartoRepository.class);
+        PeliculaServiceImpl servicio = new PeliculaServiceImpl(
+                peliculaRepository, actorRepository, repartoRepository);
+        PeliculaController controlador = new PeliculaController();
+        ReflectionTestUtils.setField(controlador, &quot;peliculaService&quot;, servicio);
+        mvc = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        pelicula = new Pelicula(&quot;Titulo&quot;, &quot;Director&quot;, 2020, 100);
+        pelicula.setId(1L);
+        actor = new Actor(&quot;Actriz&quot;, &quot;Española&quot;, new ArrayList&lt;&gt;());
+        actor.setId(3L);
+        when(peliculaRepository.findById(1L)).thenReturn(Optional.of(pelicula));
+        when(actorRepository.findById(3L)).thenReturn(Optional.of(actor));
+    }</pre>
+
+<h4>Crear reparto y comprobar el detalle</h4>
+<p>Con el <code>BeforeEach</code> completo empezamos con <code>@Test</code>. Abrimos un método de tipo <code>void</code> y ponemos <code>throws Exception</code> para que JUnit pueda informar si falla la petición. El nombre del método podría ser cualquiera, pero si podemos explicar qué prueba, mejor.</p>
+<p>Vale, hemos creado un método, pero ¿ahora qué? Primero creamos otro actor, con ID <code>2</code>, y lo metemos en el reparto. En el POST vamos a mandar <code>CUERPO</code>, que trae al actor <code>3</code>. Así podemos comprobar que se añade el actor nuevo y se conserva el que ya estaba.</p>
+<p>Con <code>mvc.perform(post(...))</code> se ejecuta la petición. Ponemos <code>application/json</code> y le pasamos el cuerpo. Con cada <code>andExpect</code> le decimos qué queremos ver. Esperamos <code>201</code>, <code>Location</code> con la URL de la película y el JSON con todos los datos.</p>
+<p>¿Por qué <code>reparto[0]</code> y <code>reparto[1]</code>? Porque <code>reparto</code> es una lista y las posiciones empiezan en <code>0</code>. Ahí están el actor 2 que ya estaba y el actor 3 que se añade al final. <code>$.reparto[0].actorId</code> significa que desde la raíz del JSON buscamos el ID del actor de la primera posición.</p>
+<p>Después usamos <code>ArgumentCaptor</code> para ver qué <code>Reparto</code> le pasó el servicio a <code>save()</code>. Podríamos poner solo <code>verify(repartoRepository).save(any(Reparto.class))</code> para comprobar que se llamó una vez. Con el captor también podemos mirar qué datos llevaba.</p>
+<ul>
+<li><code>ArgumentCaptor.forClass(Reparto.class)</code> prepara un capturador para objetos de ese tipo.</li>
+<li><code>verify(repartoRepository).save(captor.capture())</code> comprueba que se llamó una vez y captura el reparto. Con <code>captor.getValue()</code> recuperamos ese objeto.</li>
+<li><code>assertSame</code> comprueba que apunta a la misma película y al mismo actor que preparamos. <code>assertEquals</code> comprueba el personaje y el salario.</li>
+</ul>
+
+<pre data-f="PeliculaRepartoTests.java · caso 201">    @Test
+    void crearRepartoDevuelveDetalleActualizadoYLocation() throws Exception {
+        Actor otroActor = new Actor();
+        otroActor.setId(2L);
+        otroActor.setNombre(&quot;Otro actor&quot;);
+        pelicula.addReparto(new Reparto(&quot;Testigo&quot;, 1000.0, pelicula, otroActor));
+
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isCreated())
+                .andExpect(header().string(&quot;Location&quot;, &quot;/api/peliculas/1&quot;))
+                .andExpect(jsonPath(&quot;$.id&quot;).value(1))
+                .andExpect(jsonPath(&quot;$.titulo&quot;).value(&quot;Titulo&quot;))
+                .andExpect(jsonPath(&quot;$.director&quot;).value(&quot;Director&quot;))
+                .andExpect(jsonPath(&quot;$.anio&quot;).value(2020))
+                .andExpect(jsonPath(&quot;$.duracion&quot;).value(100))
+                .andExpect(jsonPath(&quot;$.reparto.length()&quot;).value(2))
+                .andExpect(jsonPath(&quot;$.reparto[0].actorId&quot;).value(2))
+                .andExpect(jsonPath(&quot;$.reparto[1].actorId&quot;).value(3))
+                .andExpect(jsonPath(&quot;$.reparto[1].actor&quot;).value(&quot;Actriz&quot;))
+                .andExpect(jsonPath(&quot;$.reparto[1].personaje&quot;).value(&quot;Doctora Lemaire&quot;))
+                .andExpect(jsonPath(&quot;$.reparto[1].salario&quot;).value(80000));
+
+        ArgumentCaptor&lt;Reparto&gt; captor = ArgumentCaptor.forClass(Reparto.class);
+        verify(repartoRepository).save(captor.capture());
+        assertSame(pelicula, captor.getValue().getPelicula());
+        assertSame(actor, captor.getValue().getActor());
+        assertEquals(&quot;Doctora Lemaire&quot;, captor.getValue().getPersonaje());
+        assertEquals(80000.0, captor.getValue().getSalario());
+    }</pre>
+
+<h4>Rechazar datos inválidos sin consultar los repositorios</h4>
+<p>Ahora vamos a probar varios JSON erróneos. Con <code>@ParameterizedTest</code> y <code>@ValueSource</code>, JUnit ejecuta el mismo método una vez por cada JSON. Lo que cambia es <code>String cuerpo</code>. El nombre podría ser otro y en ese parámetro se asigna por posición cada valor de <code>strings</code> porque son cadenas de texto.</p>
+<p>Probamos <code>actorId</code> nulo u omitido, <code>personaje</code> nulo, vacío o en blanco y salario negativo. Esperamos <code>400</code> y verificamos con <code>verifyNoInteractions</code> que no se consultó ninguno de los tres repos. En esta versión el servicio valida los campos al principio y el controlador traduce la excepción.</p>
+
+<pre data-f="PeliculaRepartoTests.java · casos 400">    @ParameterizedTest
+    @ValueSource(strings = {
+            &quot;{\&quot;actorId\&quot;:null,\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:null,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;\&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;   \&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:-1}&quot;
+    })
+    void rechazarDatosInvalidosSinConsultarRepositorios(String cuerpo) throws Exception {
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(peliculaRepository, actorRepository, repartoRepository);
+    }</pre>
+
+<h4>Permitir el salario cero</h4>
+<p>Vale, ya hemos probado que un salario negativo devuelve <code>400</code>. Ahora mandamos el JSON directamente en <code>.content(...)</code> porque queremos enviar <code>"salario": 0</code> y en <code>CUERPO</code> tenemos <code>80000</code>. La película y el actor existen gracias a <code>@BeforeEach</code>. Como la regla solo rechaza salarios menores que cero, esperamos <code>201 Created</code>.</p>
+
+<pre data-f="PeliculaRepartoTests.java · salario cero">    @Test
+    void permitirSalarioCero() throws Exception {
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(&quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:0}&quot;))
+                .andExpect(status().isCreated());
+    }</pre>
+
+<h4>La película o el actor no existen</h4>
+<p>Para probar la película inexistente cambiamos su respuesta a <code>Optional.empty()</code>, mandamos <code>CUERPO</code> y esperamos <code>404</code>. Comprobamos con <code>verifyNoInteractions(actorRepository, repartoRepository)</code> que el servicio se paró en la primera búsqueda.</p>
+<p>Para probar el actor inexistente hacemos lo mismo con el actor <code>3</code>. La película sigue existiendo, así que el servicio se para en la segunda búsqueda. También esperamos <code>404</code>. Con <code>verifyNoInteractions(repartoRepository)</code> comprobamos que todavía no ha consultado ni guardado el reparto.</p>
+
+<pre data-f="PeliculaRepartoTests.java · casos 404">    @Test
+    void peliculaInexistenteDevuelve404() throws Exception {
+        when(peliculaRepository.findById(1L)).thenReturn(Optional.empty());
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+        verifyNoInteractions(actorRepository, repartoRepository);
+    }
+
+    @Test
+    void actorInexistenteDevuelve404() throws Exception {
+        when(actorRepository.findById(3L)).thenReturn(Optional.empty());
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+        verifyNoInteractions(repartoRepository);
+    }</pre>
+
+<h4>El actor ya está incluido</h4>
+<p>Aquí la película y el actor existen. Con <code>thenReturn(true)</code> le decimos al mock que el actor <code>3</code> ya está en la película <code>1</code>. Esperamos <code>409 Conflict</code> y con <code>verify(..., never()).save(any(Reparto.class))</code> comprobamos que no se intentó guardar otra participación.</p>
+<p>Luego comprobamos que la lista que tenemos en memoria sigue vacía. ¿Por qué está vacía si el actor ya estaba? Porque el duplicado lo hemos simulado con el <code>true</code> del mock. La lista empieza vacía y comprobamos que el servicio no le añade nada.</p>
+
+<pre data-f="PeliculaRepartoTests.java · caso 409">    @Test
+    void actorYaIncluidoDevuelve409SinGuardar() throws Exception {
+        when(repartoRepository.existsByPeliculaIdAndActorId(1L, 3L)).thenReturn(true);
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isConflict());
+        verify(repartoRepository, never()).save(any(Reparto.class));
+        assertEquals(0, pelicula.getRepartos().size());
+    }</pre>
+
+<h4>Archivo completo y ejecución</h4>
+<p>Si quieres copiar el archivo entero, aquí puedes comparar cómo queda todo junto.</p>
+
+<details><summary>Ver PeliculaRepartoTests.java completo</summary>
+<pre data-f="src/test/java/edu/rico/cine/controller/PeliculaRepartoTests.java">package edu.rico.cine.controller;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.ArrayList;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import edu.rico.cine.entity.Actor;
+import edu.rico.cine.entity.Pelicula;
+import edu.rico.cine.entity.Reparto;
+import edu.rico.cine.repository.IActorRepository;
+import edu.rico.cine.repository.IPeliculaRepository;
+import edu.rico.cine.repository.IRepartoRepository;
+import edu.rico.cine.service.PeliculaServiceImpl;
+
+class PeliculaRepartoTests {
+
+    private static final String CUERPO = &quot;&quot;&quot;
+            {&quot;actorId&quot;: 3, &quot;personaje&quot;: &quot;Doctora Lemaire&quot;, &quot;salario&quot;: 80000}
+            &quot;&quot;&quot;;
+
+    private IPeliculaRepository peliculaRepository;
+    private IActorRepository actorRepository;
+    private IRepartoRepository repartoRepository;
+    private MockMvc mvc;
+    private Pelicula pelicula;
+    private Actor actor;
+
+    @BeforeEach
+    void preparar() {
+        peliculaRepository = mock(IPeliculaRepository.class);
+        actorRepository = mock(IActorRepository.class);
+        repartoRepository = mock(IRepartoRepository.class);
+        PeliculaServiceImpl servicio = new PeliculaServiceImpl(
+                peliculaRepository, actorRepository, repartoRepository);
+        PeliculaController controlador = new PeliculaController();
+        ReflectionTestUtils.setField(controlador, &quot;peliculaService&quot;, servicio);
+        mvc = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        pelicula = new Pelicula(&quot;Titulo&quot;, &quot;Director&quot;, 2020, 100);
+        pelicula.setId(1L);
+        actor = new Actor(&quot;Actriz&quot;, &quot;Española&quot;, new ArrayList&lt;&gt;());
+        actor.setId(3L);
+        when(peliculaRepository.findById(1L)).thenReturn(Optional.of(pelicula));
+        when(actorRepository.findById(3L)).thenReturn(Optional.of(actor));
+    }
+
+    @Test
+    void crearRepartoDevuelveDetalleActualizadoYLocation() throws Exception {
+        Actor otroActor = new Actor();
+        otroActor.setId(2L);
+        otroActor.setNombre(&quot;Otro actor&quot;);
+        pelicula.addReparto(new Reparto(&quot;Testigo&quot;, 1000.0, pelicula, otroActor));
+
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isCreated())
+                .andExpect(header().string(&quot;Location&quot;, &quot;/api/peliculas/1&quot;))
+                .andExpect(jsonPath(&quot;$.id&quot;).value(1))
+                .andExpect(jsonPath(&quot;$.titulo&quot;).value(&quot;Titulo&quot;))
+                .andExpect(jsonPath(&quot;$.director&quot;).value(&quot;Director&quot;))
+                .andExpect(jsonPath(&quot;$.anio&quot;).value(2020))
+                .andExpect(jsonPath(&quot;$.duracion&quot;).value(100))
+                .andExpect(jsonPath(&quot;$.reparto.length()&quot;).value(2))
+                .andExpect(jsonPath(&quot;$.reparto[0].actorId&quot;).value(2))
+                .andExpect(jsonPath(&quot;$.reparto[1].actorId&quot;).value(3))
+                .andExpect(jsonPath(&quot;$.reparto[1].actor&quot;).value(&quot;Actriz&quot;))
+                .andExpect(jsonPath(&quot;$.reparto[1].personaje&quot;).value(&quot;Doctora Lemaire&quot;))
+                .andExpect(jsonPath(&quot;$.reparto[1].salario&quot;).value(80000));
+
+        ArgumentCaptor&lt;Reparto&gt; captor = ArgumentCaptor.forClass(Reparto.class);
+        verify(repartoRepository).save(captor.capture());
+        assertSame(pelicula, captor.getValue().getPelicula());
+        assertSame(actor, captor.getValue().getActor());
+        assertEquals(&quot;Doctora Lemaire&quot;, captor.getValue().getPersonaje());
+        assertEquals(80000.0, captor.getValue().getSalario());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            &quot;{\&quot;actorId\&quot;:null,\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:null,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;\&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;   \&quot;,\&quot;salario\&quot;:80000}&quot;,
+            &quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:-1}&quot;
+    })
+    void rechazarDatosInvalidosSinConsultarRepositorios(String cuerpo) throws Exception {
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(peliculaRepository, actorRepository, repartoRepository);
+    }
+
+    @Test
+    void permitirSalarioCero() throws Exception {
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(&quot;{\&quot;actorId\&quot;:3,\&quot;personaje\&quot;:\&quot;Doctora\&quot;,\&quot;salario\&quot;:0}&quot;))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void peliculaInexistenteDevuelve404() throws Exception {
+        when(peliculaRepository.findById(1L)).thenReturn(Optional.empty());
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+        verifyNoInteractions(actorRepository, repartoRepository);
+    }
+
+    @Test
+    void actorInexistenteDevuelve404() throws Exception {
+        when(actorRepository.findById(3L)).thenReturn(Optional.empty());
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isNotFound());
+        verifyNoInteractions(repartoRepository);
+    }
+
+    @Test
+    void actorYaIncluidoDevuelve409SinGuardar() throws Exception {
+        when(repartoRepository.existsByPeliculaIdAndActorId(1L, 3L)).thenReturn(true);
+        mvc.perform(post(&quot;/api/peliculas/1/reparto&quot;)
+                        .contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isConflict());
+        verify(repartoRepository, never()).save(any(Reparto.class));
+        assertEquals(0, pelicula.getRepartos().size());
+    }
+}</pre>
+</details>
+
+<p>Abre la terminal en la carpeta del proyecto y ejecuta <code>.\mvnw.cmd "-Dtest=PeliculaRepartoTests" test</code> en PowerShell. JUnit ejecuta cinco casos de <code>@Test</code> y los seis JSON del parametrizado. En total deben salir <b>11 casos</b>. Si falla alguno, mira el mensaje en <code>target/surefire-reports</code>.</p>
+  <nav class="nav pie"><a href="#ejercicio-3">← Volver al enunciado</a> <a href="#">← Todos los ejercicios</a></nav>
 </section>
 </main>
 <script src="../recursos/js/2-codigo.js"></script>

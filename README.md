@@ -6,9 +6,9 @@ Guía en español para aprender a construir una API REST con **Spring Boot, Spri
 
 | Formato | Contenido |
 |---|---|
-| **Guía completa** | 33 pasos (cartas) en cuatro partes: Data JPA, el puente a REST, la API REST y los ejercicios. Cada paso lleva explicación, código para copiar y pruebas con Postman. |
+| **Guía completa** | 38 pasos (cartas) en cinco partes: Data JPA, el puente a REST, la API REST, los ejercicios y los tests desde cero con la biblioteca editorial. |
 | **Guía resumida** | Los mismos pasos muy resumidos, con el código, y un enlace a la explicación completa de cada uno. |
-| **Ejercicios** | Ejercicios tipo examen con enunciado y solucionario (Academia de idiomas, Hospital San Gabriel), con una casilla para marcar cada paso hecho. |
+| **Ejercicios** | Academia de idiomas, Hospital San Gabriel y Cine, cada uno con enunciado y solucionario. El de Cine incluye el enunciado original del examen y un recorrido por sus tests. |
 | **Preguntas frecuentes** | Las dudas que salen al seguir la guía, agrupadas por temas y con buscador. Cada respuesta es completa y enlaza al paso donde se explica. |
 
 Un **selector** inicial permite elegir entre los cuatro.
@@ -17,6 +17,7 @@ Un **selector** inicial permite elegir entre los cuatro.
 
 - **Para compartir o leer:** abre `Guia_Animada_SpringBoot_DataJPA_y_REST.html`. Es un único archivo con todo dentro.
 - **Para trabajar en carpeta:** abre `guia/index.html`.
+- **Para aprender a escribir tests:** empieza por el [paso 34 de la guía completa](guia/guia-completa.html#paso-34).
 
 ## Cómo construirla
 
@@ -32,7 +33,7 @@ También vale hacer doble clic en `Construir guia.bat`.
 
 ```
 ├── contenido/        textos de la guía (HTML por pasos, agrupados por partes)
-│   ├── parte-1-… a parte-4-…
+│   ├── parte-1-… a parte-5-…
 │   ├── ejercicios/   enunciados y solucionarios
 │   ├── faq/          las preguntas frecuentes (preguntas.html)
 │   └── resumen/      resúmenes de cada paso para la guía resumida

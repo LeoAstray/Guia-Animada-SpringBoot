@@ -1,0 +1,197 @@
+<article data-titulo="Examen API REST con Spring Boot 4 – Cine (DAW)"
+         data-resumen="CRUD de películas, búsquedas derivadas de Spring Data JPA y relación N:M con datos propios mediante Reparto."
+         data-tiempo="75 minutos" data-puntos="10">
+<p>Desarrolla en 75 minutos una API REST de cine con Spring Boot 4, Spring Data JPA y MySQL: tres entities (dos unidos por una relación N:M con datos propios), un CRUD completo y consultas por method names.</p>
+<h3>Datos generales</h3>
+<ul>
+<li><strong>Duración:</strong> 75 minutos.</li>
+<li><strong>Tecnología:</strong> Java 17, Spring Boot 4, Spring Data JPA, MySQL, Maven.</li>
+<li><strong>Paquete base:</strong> edu.nombre.examen-cine, con subpaquetes entity, repository, dto, service y controller.</li>
+<li><strong>Entrega:</strong> el proyecto Maven completo comprimido en un .zip (sin la carpeta target).</li>
+</ul>
+<p>Reglas de desarrollo, las mismas que en clase:</p>
+<ol>
+<li>Los controladores nunca devuelven ni reciben @Entity: solo DTOs implementados con record.</li>
+<li>Los servicios se definen con una interfaz (IxxxService) y su implementación (xxxServiceImpl), con @Service, @Transactional y @Autowired.</li>
+<li>Los repositorios extienden JpaRepository y se llaman IxxxRepository.</li>
+<li>Las respuestas HTTP se construyen con ResponseEntity.</li>
+<li>La validación de datos se hace a mano en el servicio. <strong>No se usa </strong><strong>@Valid</strong> ni la dependencia de validación.</li>
+<li>No se usa Lombok: getters, setters y constructores se escriben a mano.</li>
+</ol>
+<p>Reparto orientativo del tiempo:</p>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Bloque</th><th scope="col">Minutos</th></tr>
+<tr><td>Proyecto base y entities</td><td>20</td></tr>
+<tr><td>Repositorios y DTOs</td><td>5</td></tr>
+<tr><td>Servicio</td><td>25</td></tr>
+<tr><td>Controlador</td><td>20</td></tr>
+<tr><td>Pruebas con Postman o curl</td><td>5</td></tr>
+</table></div>
+<h3>Proyecto base</h3>
+<p>Crea un proyecto Maven (o genera uno con Spring Initializr con las dependencias Spring Web, Spring Data JPA y MySQL Driver) con groupId edu.nombre.examen-cine. </p>
+<p>Usa exactamente este pom.xml:</p>
+<pre data-f="pom.xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;parent&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+        &lt;version&gt;4.0.7&lt;/version&gt;
+        &lt;relativePath/&gt;
+    &lt;/parent&gt;
+
+    &lt;groupId&gt;edu.rico&lt;/groupId&gt;
+    &lt;artifactId&gt;examen-cine&lt;/artifactId&gt;
+    &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
+    &lt;name&gt;examen-cine&lt;/name&gt;
+    &lt;description&gt;Examen API REST - Cine&lt;/description&gt;
+
+    &lt;properties&gt;
+        &lt;java.version&gt;17&lt;/java.version&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+            &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+            &lt;scope&gt;runtime&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+
+    &lt;build&gt;
+        &lt;plugins&gt;
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+                &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+            &lt;/plugin&gt;
+        &lt;/plugins&gt;
+    &lt;/build&gt;
+&lt;/project&gt;</pre>
+<p>Copia en src/main/resources/application.properties el siguiente contenido. El puerto MySQL y demás configuraciones podéis modificarlo según vuestros datos con usuario root; la base de datos examen_cine se crea sola si no existe.</p>
+<pre data-f="src/main/resources/application.properties">spring.application.name=examen-cine
+
+# --- Conexión MySQL ---
+spring.datasource.url=jdbc:mysql://localhost:3306/examen_cine?createDatabaseIfNotExist=true&amp;useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=
+
+# --- JPA / Hibernate ---
+# &quot;create-drop&quot; borra y recrea las tablas en cada arranque (así data.sql nunca duplica datos)
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.show-sql=true
+spring.jpa.open-in-view=false
+
+# --- Carga de data.sql ---
+# Hibernate crea primero las tablas y DESPUÉS se ejecuta data.sql
+spring.jpa.defer-datasource-initialization=true
+spring.sql.init.mode=always
+spring.sql.init.data-locations=classpath:data.sql
+spring.sql.init.encoding=UTF-8</pre>
+<p>Copia también el fichero data.sql que te entrega el profesor en src/main/resources. Inserta 8 películas, 10 actores y 19 filas de reparto en las tablas pelicula, actor y reparto, así que tus entities deben mapear exactamente esos nombres de tabla y de columna (ver el apartado siguiente).</p>
+<h3>Modelo de datos</h3>
+<p>Una película tiene muchos actores y un actor trabaja en muchas películas (N:M). </p>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Entity</th><th scope="col">Tabla</th><th scope="col">Atributos (mismo nombre de campo)</th></tr>
+<tr><td>Pelicula</td><td>pelicula</td><td>id (Long, PK autoincremental), titulo (150, no nulo, único), director (100, no nulo), anio (int), duracion (int, minutos)</td></tr>
+<tr><td>Actor</td><td>actor</td><td>id (Long, PK autoincremental), nombre (100, no nulo), nacionalidad (60, no nulo)</td></tr>
+<tr><td>Reparto</td><td>reparto</td><td>id (Long, PK autoincremental), personaje (100, no nulo), salario (double), clave foránea pelicula_id y clave foránea actor_id</td></tr>
+</table></div>
+<p>Relaciones que debes mapear:</p>
+<ul>
+<li>Pelicula 1:N Reparto: Reparto es el lado propietario. Un reparto no existe sin su película, así que al borrar una película debe borrarse su reparto.</li>
+<li>Actor 1:N Reparto: Reparto es el lado propietario. Borrar un reparto nunca debe borrar al actor.</li>
+<li>Todas las relaciones @ManyToOne son LAZY.</li>
+<li>Al añadir un reparto a una película, ambos lados de la relación deben quedar sincronizados en memoria (método auxiliar addReparto en Pelicula).</li>
+</ul>
+<h3>Se pide</h3>
+<p>Todos los endpoints cuelgan (o dependen) de /api/peliculas y están en un único PeliculaController con su IPeliculaService y PeliculaServiceImpl.</p>
+<h4>1. Entities y repositorios</h4>
+<p>Crea los tres entities del apartado anterior con sus relaciones y un repositorio por entity que extienda JpaRepository.</p>
+<h4>2. DTOs</h4>
+<p>Crea estos record en el paquete dto:</p>
+<pre data-f="Records del paquete dto">public record PeliculaListadoDTO(Long id, String titulo, String director, int anio) {}
+
+public record PeliculaRequestDTO(String titulo, String director, int anio, int duracion) {}
+
+public record RepartoDTO(Long actorId, String actor, String personaje, double salario) {}
+
+public record PeliculaDetalleDTO(Long id, String titulo, String director, int anio, int duracion,
+                                 List&lt;RepartoDTO&gt; reparto) {}
+
+public record RepartoRequestDTO(Long actorId, String personaje, double salario) {}</pre>
+<h4>3. CRUD de Pelicula</h4>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Operación</th><th scope="col">Endpoint</th><th scope="col">Cuerpo de la petición</th><th scope="col">Respuesta correcta</th><th scope="col">Otros códigos</th></tr>
+<tr><td>Create</td><td>POST /api/peliculas</td><td>PeliculaRequestDTO</td><td>201 con cabecera Location y PeliculaDetalleDTO</td><td>400 datos inválidos, 409 título duplicado</td></tr>
+<tr><td>Read (lista)</td><td>GET /api/peliculas</td><td>–</td><td>200 con List&lt;PeliculaListadoDTO&gt;</td><td>–</td></tr>
+<tr><td>Read (detalle)</td><td>GET /api/peliculas/{id}</td><td>–</td><td>200 con PeliculaDetalleDTO, incluido su reparto</td><td>404</td></tr>
+<tr><td>Update</td><td>PUT /api/peliculas/{id}</td><td>PeliculaRequestDTO</td><td>200 con PeliculaDetalleDTO</td><td>400, 404, 409 si el nuevo título ya lo tiene otra película</td></tr>
+<tr><td>Delete</td><td>DELETE /api/peliculas/{id}</td><td>–</td><td>204</td><td>404</td></tr>
+</table></div>
+<p>Reglas de validación en el servicio. Si no se cumplen, lanza IllegalArgumentException y el controlador responde 400:</p>
+<ul>
+<li>titulo y director no pueden ser nulos ni estar vacíos.</li>
+<li>anio no puede ser anterior a 1888.</li>
+<li>duracion debe ser mayor que 0.</li>
+</ul>
+<p>Para el título duplicado el servicio lanza IllegalStateException y el controlador responde 409.</p>
+<h4>4. Consultas con method names de JPA</h4>
+<p>Define en el repositorio de películas, solo con el nombre del método y sin @Query:</p>
+<ol>
+<li>Un método que indique si ya existe una película con un título dado, ignorando mayúsculas y minúsculas. Se usa para los 409.</li>
+<li>Un método que devuelva las películas filmadas posteriormente al año que se pase, ordenadas por año de menor a mayor.</li>
+</ol>
+<p>Con el segundo crea el endpoint GET /api/peliculas/buscar/2015. Responde 200 con List&lt;PeliculaListadoDTO&gt;.</p>
+<h4>5. Añadir un actor al reparto (relación N:M)</h4>
+<p>Crea POST /api/peliculas/{id}/reparto con un RepartoRequestDTO en el cuerpo, por ejemplo {&quot;actorId&quot;: 3, &quot;personaje&quot;: &quot;Doctora Lemaire&quot;, &quot;salario&quot;: 80000}. Debe crear una fila de Reparto que une la película con el actor y devolver 201 con Location apuntando a /api/peliculas/{id} y el PeliculaDetalleDTO actualizado.</p>
+<ul>
+<li>400 si actorId es nulo, personaje está vacío o salario es negativo.</li>
+<li>404 si la película o el actor no existen.</li>
+<li>409 si ese actor ya forma parte del reparto de esa película. Para detectarlo, define otro método por nombre en el repositorio de Reparto.</li>
+</ul>
+<h3>Rúbrica de evaluación</h3>
+<p>El examen se puntúa sobre 10. Cada criterio se corrige por separado y admite puntuación parcial.</p>
+<div class="tabla-desplazable" tabindex="0"><table>
+<tr><th scope="col">Criterio</th><th scope="col">Puntos</th><th scope="col">Puntuación completa</th><th scope="col">Puntuación parcial</th></tr>
+<tr><td>1. Entities y relaciones</td><td>2,0</td><td>Tres entities bien anotados (@Entity, @Table, @Id, @GeneratedValue, @Column). Reparto es el lado propietario con dos @ManyToOne(fetch = LAZY) y @JoinColumn. Pelicula y Actor usan @OneToMany(mappedBy). Solo Pelicula tiene cascade = ALL y orphanRemoval = true. Existe addReparto con sincronización de ambos lados.</td><td>0,5 por Pelicula, 0,5 por Actor y 1,0 por Reparto con sus relaciones. Se descuenta 0,5 si hay cascade o orphanRemoval en Actor o en Reparto, y 0,25 si falta LAZY o addReparto.</td></tr>
+<tr><td>2. Repositorios y method names</td><td>1,0</td><td>Tres repositorios que extienden JpaRepository. Los dos métodos pedidos funcionan solo con el nombre. El método del reparto recorre pelicula.id y actor.id.</td><td>0,25 por los tres repositorios y 0,25 por cada method name bien formado. Usar @Query en lugar del nombre no puntúa ese método.</td></tr>
+<tr><td>3. DTOs</td><td>1,0</td><td>Los cinco record están bien definidos. Ningún endpoint expone un @Entity.</td><td>0,2 por record. Si un controlador devuelve un @Entity, se pierde todo el apartado.</td></tr>
+<tr><td>4. Servicio</td><td>1,5</td><td>Interfaz e implementación con @Service. @Transactional(readOnly = true) en las lecturas y @Transactional en las escrituras. El detalle recorre el reparto LAZY dentro de la transacción. La validación lanza IllegalArgumentException y el duplicado IllegalStateException. Optional o boolean para los casos 404.</td><td>0,5 por interfaz con implementación, 0,5 por transacciones correctas y 0,5 por validaciones y excepciones.</td></tr>
+<tr><td>5. CRUD en el controlador</td><td>2,0</td><td>@RestController, @RequestMapping, @PathVariable y @RequestBody bien usados. Cinco endpoints con los códigos pedidos: POST 201 con Location, GET 200 o 404, PUT 200 o 404, DELETE 204 o 404, y 400 o 409 donde corresponde.</td><td>0,4 por endpoint. Se descuenta 0,1 por cada código HTTP incorrecto en ese endpoint.</td></tr>
+<tr><td>6. Búsqueda por años</td><td>0,5</td><td>GET /buscar con @PathVariable o @RequestParam, usa el method name.</td><td>0,25 si funciona pero no ordena</td></tr>
+<tr><td>7. Añadir actor al reparto</td><td>1,5</td><td>Crea la fila de Reparto enlazando película y actor. Responde 201 con Location, 400, 404 y 409 según lo pedido.</td><td>0,5 por crear el reparto correctamente, 0,5 por 404 y 409, y 0,5 por validación y 201 con Location.</td></tr>
+<tr><td>8. Arranque y organización</td><td>0,5</td><td>El proyecto compila y arranca, carga data.sql, usa los paquetes y nombres pedidos y se entrega en un .zip correcto.</td><td>0,25 si arranca pero con nombres o paquetes distintos.</td></tr>
+</table></div>
+<p>Criterios de penalización aplicables sobre la nota total:</p>
+<ul>
+<li>Si el proyecto no compila, la nota máxima es 4.</li>
+<li>Si el proyecto compila pero no arranca por un error de mapeo o de configuración del propio alumno, la nota máxima es 6.</li>
+<li>Código copiado literalmente entre alumnos: se anula el examen de los implicados.</li>
+<li>Si el alumno usa algún plugin o extension para autocompletar Código está suspenso.</li>
+<li>@Valid y la dependencia de validación no se necesitan ni se puntúan.</li>
+</ul>
+<h3>Estructura proyecto Maven</h3>
+<p>El proyecto completo está entregado aparte como un fichero de texto que contenga el nombre y la URL del repositorio de github del alumno con el examen. El examen deberá contener un commit hecho cada 20 minutos. El pom.xml, el application.properties y el data.sql son los del enunciado. Estructura:</p>
+<pre data-f="Estructura del proyecto">examen-cine/
+├── pom.xml
+└── src/main/
+    ├── java/edu/rico/cine/
+    │   ├── ExamenCineApplication.java
+    │   ├── entity/      Pelicula, Actor, Reparto
+    │   ├── repository/  IPeliculaRepository, IActorRepository, IRepartoRepository
+    │   ├── dto/         PeliculaListadoDTO, PeliculaRequestDTO, PeliculaDetalleDTO,
+    │   │                RepartoDTO, RepartoRequestDTO
+    │   ├── service/     IPeliculaService, PeliculaServiceImpl
+    │   └── controller/  PeliculaController
+    └── resources/   application.properties, data.sql</pre>
+</article>

@@ -47,6 +47,7 @@ html { scroll-padding-top: 4.5rem; }
 .p2 { --acc: var(--pink); }
 .p3 { --acc: var(--gold); }
 .p4 { --acc: var(--green); }
+.p5 { --acc: var(--gold); }
 .parte { margin-top: 3.2rem; }
 .parte > header { margin-bottom: 1.2rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
 .parte > header .n { margin: 0 0 .15rem; color: var(--acc); font: 700 .75rem var(--pix); letter-spacing: .08em; }
@@ -129,6 +130,7 @@ body:has(.panel:target) .hub { display: none; }
 .panel .nav a:hover { border-color: var(--acc); color: var(--acc); }
 .panel .nav.pie { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .panel h3 { color: var(--acc); }
+.panel .tabla-desplazable { max-width: 100%; overflow-x: auto; }
 
 /* Checklist del enunciado (lo monta paginas/ejercicios.js): una casilla en cada paso y el progreso arriba */
 .panel p.paso { position: relative; padding-left: 2.3rem; }

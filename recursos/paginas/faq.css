@@ -78,10 +78,11 @@ body.faq header.bar .tag .t-corto { display: none; }
 
 /* ---------- Temas y preguntas ---------- */
 /* Cada tema lleva el color de la parte de la guía de la que sale (data-parte), el mismo que usa la guía:
-   Parte 1 cian, Parte 2 rosa, Parte 3 dorado. Los temas que mezclan partes, en rojo. */
+   Parte 1 cian, Parte 2 rosa, Partes 3 y 5 dorado. Los temas que mezclan partes, en rojo. */
 [data-parte="1"] { --tc: var(--cyan); }
 [data-parte="2"] { --tc: var(--pink); }
 [data-parte="3"] { --tc: var(--gold); }
+[data-parte="5"] { --tc: var(--gold); }
 [data-parte="varias"] { --tc: var(--red); }
 
 .tema { margin-top: 3rem; }

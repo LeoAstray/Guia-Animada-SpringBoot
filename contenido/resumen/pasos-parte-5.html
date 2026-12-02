@@ -1,0 +1,47 @@
+<article data-paso="34">
+<ol>
+<li>En <code>src/test/java/edu/rico/biblioteca</code>, usa <b>New Java Package</b> para crear <code>controller</code>. Ahí, con <b>New Java File → Class</b>, crea <code>LibroTests</code>.</li>
+<li>Vamos a probar <code>POST /api/libros</code> con MockMvc. Mockito simula los repos y JUnit ejecuta las pruebas.</li>
+<li>Aplica la validación del paso 28 y añade el starter de pruebas al <code>pom.xml</code> si te falta.</li>
+</ol>
+[[codigo:34:spring-boot-starter-webmvc-test]]
+[[codigo:34:import static org.junit.jupiter.api.Assertions]]
+</article>
+
+<article data-paso="35">
+<ol>
+<li>Guarda el JSON en <code>CUERPO</code> para reutilizarlo. Declara los repos, las entidades y <code>mvc</code> como campos de la clase.</li>
+<li>En <code>@BeforeEach</code>, conecta los mocks al servicio, el servicio al controlador y el controlador a MockMvc.</li>
+<li>Prepara qué devuelven <code>findById</code> y <code>save</code>. Así el servicio encuentra una editorial y un autor y obtiene el libro con ID <code>7</code>.</li>
+</ol>
+[[codigo:35:private static final String CUERPO]]
+[[codigo:35:void preparar()]]
+</article>
+
+<article data-paso="36">
+<ol>
+<li>Manda <code>CUERPO</code> en el POST. Comprueba el <code>201</code>, <code>Location</code> y el detalle del libro en el JSON.</li>
+<li>Usa <code>ArgumentCaptor</code> para comprobar qué libro recibió <code>save</code>.</li>
+<li>Prueba también que al asociar un autor nuevo se conserva el anterior.</li>
+</ol>
+[[codigo:36:void crearLibroDevuelveDetalleYLocation]]
+[[codigo:36:void asociarAutorConservaAlAutorAnterior]]
+</article>
+
+<article data-paso="37">
+<ol>
+<li>Con <code>@ParameterizedTest</code> y <code>@ValueSource</code>, pasa un JSON distinto a <code>String cuerpo</code> en cada ejecución.</li>
+<li>Los JSON inválidos devuelven <code>400</code> antes de consultar los repos. La ficha con una página se acepta y devuelve <code>201</code>.</li>
+</ol>
+[[codigo:37:void rechazarDatosInvalidosSinConsultarRepositorios]]
+[[codigo:37:void permiteLaCantidadMinimaDePaginas]]
+</article>
+
+<article data-paso="38">
+<ol>
+<li>Haz que la búsqueda de la editorial o del autor devuelva <code>Optional.empty()</code> y comprueba el <code>404</code> en cada caso.</li>
+<li>Si la editorial tiene libros, <code>DELETE /api/editoriales/1</code> devuelve <code>409</code> y el servicio no llama a <code>deleteById</code>.</li>
+<li>Ejecuta <code>.\mvnw.cmd "-Dtest=LibroTests" test</code> desde la carpeta <code>biblioteca</code>.</li>
+</ol>
+[[codigo:38:class LibroTests]]
+</article>
